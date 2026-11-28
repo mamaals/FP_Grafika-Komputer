@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11202a">
+  <title>Pro-Vision CCTV | Showroom 3D</title>
+</head>
+<body>
+  <main>
+    <canvas id="world" aria-label="Showroom CCTV 3D"></canvas>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span><strong>PRO-VISION</strong><small>CCTV SHOWROOM</small></span>
+      </div>
+      <div class="mode" aria-label="Sudut pandang">
+        <button id="first" type="button" aria-pressed="true">First person</button>
+        <button id="third" type="button" aria-pressed="false">Third person</button>
+      </div>
+      <div class="top-actions">
+        <button id="help" class="help-icon" type="button" aria-label="Panduan kontrol" title="Panduan kontrol">?</button>
+        <button id="catalog" class="catalog-button" type="button"><span class="grid-icon" aria-hidden="true"></span>Katalog</button>
+      </div>
+    </header>
+
+    <span id="crosshair" class="crosshair" aria-hidden="true"></span>
+    <button id="inspect" class="inspect" type="button" hidden><kbd>E</kbd><span></span></button>
+
+    <div class="bottom">
+      <section id="welcome" class="welcome">
+        <div class="location"><span></span>TAMPAK DEPAN</div>
+        <h1>Pro-Vision <span>CCTV</span></h1>
+        <p>Jelajahi toko dan lihat detail kamera dari dekat.</p>
+        <button id="enter" class="primary" type="button">Masuk toko <span aria-hidden="true">→</span></button>
+      </section>
+      <button id="return" class="return-button" type="button" hidden>← Tampak depan</button>
+      <aside class="walk-guide" aria-label="Kontrol singkat">
+        <div class="location"><span></span><span id="location">DEPAN TOKO</span></div>
+        <div class="guide-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Jalan</span></div>
+        <div class="guide-row"><span class="mouse-icon" aria-hidden="true"></span><span>Klik + geser untuk melihat</span></div>
+      </aside>
+    </div>
+
+    <div class="touch-pad" aria-label="Kontrol jalan layar sentuh">
+      <button type="button" data-move="KeyW" aria-label="Maju">↑</button>
+      <button type="button" data-move="KeyA" aria-label="Kiri">←</button>
+      <button type="button" data-move="KeyS" aria-label="Mundur">↓</button>
+      <button type="button" data-move="KeyD" aria-label="Kanan">→</button>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+  </main>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-header">
+      <h2 id="panel-title">Katalog CCTV</h2>
+      <button id="close" class="close" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div id="catalog-view">
+      <div id="filters" class="filters" aria-label="Jenis kamera"></div>
+      <div id="product-list" class="product-list"></div>
+      <p class="catalog-note">Model dan spesifikasi untuk simulasi showroom.</p>
+    </div>
+    <div id="detail-view" hidden>
+      <button id="back" class="text-button" type="button">← Semua produk</button>
+      <div class="detail-layout">
+        <div class="product-stage">
+          <div id="preview" aria-label="Model produk 3D yang bisa diputar"></div>
+          <p id="preview-caption">Geser untuk memutar · Gulir untuk perbesar</p>
+        </div>
+        <article class="product-copy">
+          <div id="detail-brand" class="product-brand"></div>
+          <h3 id="detail-name"></h3>
+          <p id="detail-description"></p>
+          <dl id="detail-specs"></dl>
+          <button id="locate" class="primary" type="button">Lihat di toko <span aria-hidden="true">→</span></button>
+        </article>
+      </div>
+    </div>
+    <div id="help-view" hidden>
+      <dl>
+        <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Berjalan. Di layar sentuh, pakai tombol panah.</dd></div>
+        <div><dt>Klik dan geser</dt><dd>Melihat sekeliling. Di layar sentuh, geser area 3D.</dd></div>
+        <div><dt><kbd>Shift</kbd></dt><dd>Berjalan lebih cepat.</dd></div>
+        <div><dt><kbd>V</kbd></dt><dd>Ganti first person dan third person.</dd></div>
+        <div><dt><kbd>E</kbd> atau klik tanda +</dt><dd>Periksa kamera yang ada di dekatmu.</dd></div>
+        <div><dt><kbd>C</kbd></dt><dd>Buka katalog dari mana saja.</dd></div>
+      </dl>
+    </div>
+  </dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
