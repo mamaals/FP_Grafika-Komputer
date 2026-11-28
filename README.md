@@ -1,0 +1,41 @@
+# Pro-Vision CCTV
+
+Showroom interaktif untuk FP Grafika Komputer, dibuat dengan Three.js dan Vite. Fasad, pagar, genteng, dan etalase mengacu pada foto toko. Pintu dan lorong dibuat lebih lebar supaya mudah dijelajahi.
+
+## Jalankan
+
+```bash
+npm install
+npm run dev
+```
+
+Buka URL yang tampil di terminal. Untuk menguji build produksi, jalankan `npm run build` lalu `npm run preview`.
+
+## Kontrol
+
+| Kontrol | Fungsi |
+| --- | --- |
+| WASD atau tombol panah layar sentuh | Jalan |
+| Klik lalu geser | Lihat sekeliling |
+| Shift | Bergerak lebih cepat |
+| V | Ganti first person dan third person |
+| E atau klik tanda + | Periksa kamera dari dekat |
+| C | Buka katalog |
+
+Klik **Masuk toko** untuk langsung ke dalam. Di detail katalog, **Lihat di toko** menempatkan pemain di depan kamera pilihan. Seret model produk untuk memutar dan gulir atau cubit untuk zoom.
+
+## Ubah proyek
+
+| File | Bagian yang bisa diubah |
+| --- | --- |
+| `src/config.js` | Dimensi utama toko dan titik awal pemain |
+| `src/products.js` | Nama, deskripsi, dan spesifikasi produk demo. Urutan awal menentukan produk di etalase. |
+| `src/world/store.js` | Fasad, kaca, atap, pagar, dan kanopi |
+| `src/world/interior.js` | Posisi etalase, rak, meja, dan monitor |
+| `src/world/exterior.js` | Jalan, pohon, rumah sekitar, dan langit |
+| `src/world/cameras.js` | Bentuk model kamera 3D |
+| `src/world/materials.js` dan `signage.js` | Tekstur, warna, dan papan nama |
+| `src/player.js` | Gerak, tinggi kamera, dan collision pemain |
+| `src/ui.js`, `src/preview.js`, dan `src/style.css` | Katalog, tampilan 3D produk, dan antarmuka |
+
+Model dan tekstur dibuat dari kode. Detail produk memakai spesifikasi simulasi untuk demo kelas.
