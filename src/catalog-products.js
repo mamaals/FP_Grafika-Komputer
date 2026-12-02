@@ -1,6 +1,6 @@
 export const CATALOG_PRODUCTS = [
   {
-    "id": "ezviz-h1c-2-mp",
+    "id": "ezviz-h1c",
     "price": 435000,
     "priceSource": "https://www.jakartacctv.co.id/ezviz-h1c-2mp",
     "brand": "EZVIZ",
@@ -28,7 +28,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "ezviz-h6c-5-mp",
+    "id": "ezviz-h6c-5mp",
     "price": 699000,
     "priceSource": "https://www.oxygencctv.com/ezviz/",
     "brand": "EZVIZ",
@@ -48,7 +48,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "ezviz-h3c-color-2-mp",
+    "id": "ezviz-h3c-color",
     "price": 820000,
     "priceSource": "https://www.jakartacctv.co.id/artikel/harga-cctv-ezviz",
     "brand": "EZVIZ",
@@ -76,7 +76,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "ezviz-h8c-2-mp",
+    "id": "ezviz-h8c",
     "price": 746000,
     "priceSource": "https://www.jakartacctv.co.id/artikel/harga-cctv-ezviz",
     "brand": "EZVIZ",
@@ -104,7 +104,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "ezviz-h8c-4g-3-mp",
+    "id": "ezviz-h8c-4g",
     "price": 1349000,
     "priceSource": "https://shop.connect1.id/produk/cctv-camera-ezviz-h8c-4g-3mp",
     "brand": "EZVIZ",
@@ -131,7 +131,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "ezviz-h9c-dual-3-3-mp",
+    "id": "ezviz-h9c-dual-3+3mp",
     "price": 1524000,
     "priceSource": "https://www.jakartacctv.co.id/artikel/harga-cctv-ezviz",
     "brand": "EZVIZ",
@@ -159,7 +159,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "ezviz-h9c-dual-5-5-mp",
+    "id": "ezviz-h9c-dual-5+5mp",
     "price": 1924000,
     "priceSource": "https://www.jakartacctv.co.id/artikel/harga-cctv-ezviz",
     "brand": "EZVIZ",
@@ -187,7 +187,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "imou-bullet-3-mp",
+    "id": "imou-bullet-3mp",
     "price": 469000,
     "priceSource": "https://www.blibli.com/brand/imou",
     "brand": "Imou",
@@ -218,7 +218,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "imou-cruiser-dual-2-3-3-mp",
+    "id": "imou-cruiser-dual-2-3+3mp",
     "price": 988000,
     "priceSource": "https://www.rekannet.com/en/shop/cctv-wirelles-17/imou-cruiser-dual-2-6p-ipc-s7xep-6m0wed-239",
     "brand": "Imou",
@@ -246,7 +246,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2ce16d0t-exlpf-2-mp",
+    "id": "hikvision-ds-2ce16d0t-exlpf",
     "price": 423000,
     "priceSource": "https://www.jakartacctv.co.id/hikvision-ds-2ce16d0t-exlpf",
     "brand": "Hikvision",
@@ -271,7 +271,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2ce76d0t-exlpf-2-mp",
+    "id": "hikvision-ds-2ce76d0t-exlpf",
     "price": 386000,
     "priceSource": "https://www.jakartacctv.co.id/brand-hikvision",
     "brand": "Hikvision",
@@ -296,7 +296,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2ce16k0t-exlpf-5-mp-3k",
+    "id": "hikvision-ds-2ce16k0t-exlpf",
     "price": 650000,
     "priceSource": "https://microbatam.com/id/hikvision/4513-product.html",
     "brand": "Hikvision",
@@ -321,7 +321,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2ce76k0t-exlpf-5-mp-3k",
+    "id": "hikvision-ds-2ce76k0t-exlpf",
     "price": 609000,
     "priceSource": "https://www.jakartacctv.co.id/hikvision-ds-2ce76k0t-exlpf",
     "brand": "Hikvision",
@@ -346,7 +346,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2ce16k0t-lpts-5-mp-3k",
+    "id": "hikvision-ds-2ce16k0t-lpts",
     "price": 741000,
     "priceSource": "https://www.jakartacctv.co.id/hikvision-ds-2ce16k0t-lpts",
     "brand": "Hikvision",
@@ -371,7 +371,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2ce72kf0t-lpts-5-mp-3k",
+    "id": "hikvision-ds-2ce72kf0t-lpts",
     "price": 1602000,
     "priceSource": "https://visioncctv.co.id/index.php/en/hikvision-c-52/hikvision-5-mp-colorvu-audio-c-175/hikvision-ds-2ce72kf0t-lpts-p-1660",
     "brand": "Hikvision",
@@ -396,7 +396,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2ce10kf0t-lpfs-5-mp-3k",
+    "id": "hikvision-ds-2ce10kf0t-lpfs",
     "price": 1110200,
     "priceSource": "https://www.ebelanja.com/order-cepat/hikvision-ds-2ce10kf0t-lpfs/",
     "brand": "Hikvision",
@@ -421,7 +421,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2ce70kf0t-lpfs-5-mp-3k",
+    "id": "hikvision-ds-2ce70kf0t-lpfs",
     "price": 1076900,
     "priceSource": "https://www.ebelanja.com/shop/ds-2ce70kf0t-lpfs/",
     "brand": "Hikvision",
@@ -446,7 +446,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2cd1021g0-i-2-mp",
+    "id": "hikvision-ds-2cd1021g0-i",
     "price": 796000,
     "priceSource": "https://www.jakartacctv.co.id/hikvision-ds-2cd1021g0-i",
     "brand": "Hikvision",
@@ -472,7 +472,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hikvision-ds-2cd1121g0-i-2-mp",
+    "id": "hikvision-ds-2cd1121g0-i",
     "price": 695000,
     "priceSource": "https://www.rakitan.com/jsg-system/view/product.php?cd=HVCCTVCAM058X",
     "brand": "Hikvision",
@@ -498,7 +498,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hilook-thc-b120-pc-2-mp",
+    "id": "hilook-thc-b120-pc",
     "price": 225456,
     "priceSource": "https://www.oxygencctv.com/camera-analog-ip/hilook-63/",
     "brand": "HiLook",
@@ -523,7 +523,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hilook-thc-t120-ps-2-mp",
+    "id": "hilook-thc-t120-ps",
     "price": 314000,
     "priceSource": "https://www.solocctv.co.id/hilook/",
     "brand": "HiLook",
@@ -548,7 +548,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hilook-thc-b120-ps-2-mp",
+    "id": "hilook-thc-b120-ps",
     "price": 342000,
     "priceSource": "https://www.solocctv.co.id/hilook/",
     "brand": "HiLook",
@@ -573,7 +573,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hilook-thc-t127-p-2-mp",
+    "id": "hilook-thc-t127-p",
     "price": 297000,
     "priceSource": "https://www.solocctv.co.id/hilook/",
     "brand": "HiLook",
@@ -599,7 +599,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "hilook-thc-b127-p-2-mp",
+    "id": "hilook-thc-b127-p",
     "price": 326000,
     "priceSource": "https://www.solocctv.co.id/hilook/",
     "brand": "HiLook",
@@ -625,7 +625,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "dahua-dh-hac-b1a21-u-2-mp",
+    "id": "dahua-dh-hac-b1a21-u",
     "price": 294000,
     "priceSource": "https://www.jakartacctv.co.id/brand-dahua",
     "brand": "Dahua",
@@ -651,7 +651,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "dahua-dh-hac-t1a21-u-2-mp",
+    "id": "dahua-dh-hac-t1a21-u",
     "price": 275000,
     "priceSource": "https://www.jakartacctv.co.id/brand-dahua",
     "brand": "Dahua",
@@ -677,7 +677,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "belum-terverifikasi-ahd-cam-a018-l-belum-diketahui",
+    "id": "ahd-cam-a018-l",
     "brand": "Belum terverifikasi",
     "name": "AHD CAM A018 L",
     "category": "Outdoor",
@@ -694,7 +694,7 @@ export const CATALOG_PRODUCTS = [
     }
   },
   {
-    "id": "belum-terverifikasi-ahd-cam-a016-l-belum-diketahui",
+    "id": "ahd-cam-a016-l",
     "brand": "Belum terverifikasi",
     "name": "AHD CAM A016 L",
     "category": "Indoor",

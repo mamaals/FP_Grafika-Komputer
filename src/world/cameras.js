@@ -214,11 +214,11 @@ function hilook(root) {
 
 const builders = {
   'ezviz-c6n': (root) => ezvizIndoor(root, false),
-  'imou-ranger-2': ranger,
-  'ezviz-h6c': (root) => ezvizIndoor(root, true),
+  'imou-ranger-2-3mp': ranger,
+  'ezviz-h6c-3mp': (root) => ezvizIndoor(root, true),
   'hilook-thc-t120-pc': hilook,
-  'ezviz-h8c': h8c,
-  'imou-cruiser-sc': cruiser,
+  'ezviz-h8c-4mp': h8c,
+  'imou-cruiser-sc-3mp': cruiser,
 };
 
 export function createCameraModel(product) {

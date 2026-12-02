@@ -29,7 +29,7 @@ export const DISPLAY_PRODUCTS = [
     },
   },
   {
-    id: 'imou-ranger-2',
+    id: 'imou-ranger-2-3mp',
     price: 319000,
     brand: 'Imou',
     name: 'Ranger 2',
@@ -54,7 +54,7 @@ export const DISPLAY_PRODUCTS = [
     },
   },
   {
-    id: 'ezviz-h6c',
+    id: 'ezviz-h6c-3mp',
     price: 455000,
     brand: 'EZVIZ',
     name: 'H6c Pro 2K',
@@ -103,7 +103,7 @@ export const DISPLAY_PRODUCTS = [
     },
   },
   {
-    id: 'ezviz-h8c',
+    id: 'ezviz-h8c-4mp',
     price: 1009000,
     brand: 'EZVIZ',
     name: 'H8c 2K+',
@@ -128,7 +128,7 @@ export const DISPLAY_PRODUCTS = [
     },
   },
   {
-    id: 'imou-cruiser-sc',
+    id: 'imou-cruiser-sc-3mp',
     price: 709000,
     brand: 'Imou',
     name: 'Cruiser SC',

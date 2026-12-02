@@ -24,6 +24,8 @@ Buka URL yang tampil di terminal. Untuk menguji build produksi, jalankan `npm ru
 
 Klik **Masuk toko** untuk langsung ke dalam. Di detail katalog, **Lihat di toko** menempatkan pemain di depan kamera pilihan. Seret model produk untuk memutar dan gulir atau cubit untuk zoom.
 
+Katalog berisi 34 kamera dan dapat dicari berdasarkan merek atau model serta disaring berdasarkan merek dan penempatan. Pilih **Simulasi kamera** di detail produk untuk mencoba tayangan CCTV, posisi pemasangan, pencahayaan, dan pengaturan kamera di lingkungan virtual. Tombol kembali di simulasi membuka detail produk yang sama.
+
 ## Ubah proyek
 
 | File | Bagian yang bisa diubah |
