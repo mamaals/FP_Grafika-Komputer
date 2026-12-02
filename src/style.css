@@ -127,6 +127,7 @@ dialog::backdrop { background: #0610189c; backdrop-filter: blur(5px); }
 .product-option::before { content: ""; width: 5px; height: 27px; border-radius: 3px; background: var(--product-color); }
 .product-option strong { display: block; font-size: .85rem; }
 .product-option small { display: block; font-size: .68rem; color: #afc1c7; margin-top: 3px; }
+.product-price { display: block; margin-top: 6px; color: var(--accent); font-size: .76rem; font-weight: 700; }
 .product-option i { font-style: normal; color: var(--accent); }
 .catalog-note { color: #acbcc3; margin: 13px 0 0; font-size: .72rem; }
 .text-button { padding: 0; margin-bottom: 12px; border: 0; background: none; color: #c4d6dc; font-size: .77rem; }
@@ -139,6 +140,7 @@ dialog::backdrop { background: #0610189c; backdrop-filter: blur(5px); }
 .product-stage p { margin: 0; background: #101e28; color: #b5c7ce; padding: 10px; font-size: .69rem; text-align: center; }
 .product-brand { color: var(--accent); font-size: .71rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
 .product-copy h3 { margin: 6px 0 8px; font-size: 1.43rem; }
+.detail-price { margin-bottom: 10px; color: var(--accent); font-size: 1.1rem; font-weight: 750; }
 .product-copy p { color: #c8d3d7; font-size: .82rem; line-height: 1.5; margin: 0 0 10px; }
 .product-copy dl { margin: 0 0 12px; }
 .product-copy dl div, #help-view dl div { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #ffffff1e; font-size: .74rem; }

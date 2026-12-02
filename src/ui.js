@@ -2,6 +2,7 @@ import { CATEGORY_ORDER, PRODUCTS } from './products.js';
 import { ProductPreview } from './preview.js';
 
 export const byId = (id) => document.getElementById(id);
+const formatPrice = (price) => 'Rp' + price.toLocaleString('id-ID');
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -42,6 +43,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
       button.style.setProperty('--product-color', product.color);
       const labels = element('span', '');
       labels.append(element('strong', product.name), element('small', product.brand + ' · ' + product.category));
+      labels.append(element('span', formatPrice(product.price), 'product-price'));
       const arrow = element('i', '→');
       arrow.setAttribute('aria-hidden', 'true');
       button.append(labels, arrow);
@@ -59,6 +61,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     selection = product;
     byId('detail-brand').textContent = product.brand + ' / ' + product.category;
     byId('detail-name').textContent = product.name;
+    byId('detail-price').textContent = formatPrice(product.price);
     byId('detail-description').textContent = product.description;
     byId('detail-specs').replaceChildren(...Object.entries(product.specs).map(([key, value]) => {
       const row = document.createElement('div');
