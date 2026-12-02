@@ -34,7 +34,7 @@ function packagingTexture(product) {
     ctx.fillRect(16, 166, 51, 24);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 17px Arial';
-    ctx.fillText(product.specs.Resolusi, 22, 184);
+    ctx.fillText(product.megapixels, 22, 184);
   });
 }
 
@@ -207,26 +207,27 @@ export function buildInterior(staticRoot, productsRoot, mat, obstacles) {
   const displays = [];
   const maps = new Map(PRODUCTS.map((product) => [product.id, packagingTexture(product)]));
   const marker = markerTexture();
+  const indoor = PRODUCTS.filter((product) => product.category === 'Indoor');
+  const outdoor = PRODUCTS.filter((product) => product.category === 'Outdoor');
   for (const side of [-1, 1]) {
     const x = side * 5.67;
     const rotation = -side * Math.PI / 2;
-    const offset = side < 0 ? 0 : 3;
-    const stock = PRODUCTS.slice(offset, offset + 3);
-    for (let i = 0; i < 3; i++) {
+    const stock = (side < 0 ? indoor : outdoor).slice(0, 3);
+    for (const [i, product] of stock.entries()) {
       const z = 1.33 - i * 2.09;
       cabinet(staticRoot, mat, stock, maps, x, z, rotation, 1.84);
       collisionBox(obstacles, x, z, 0.84, 1.90, 1.16);
-      if (stock[i]) displays.push(productStand(productsRoot, mat, stock[i], { x, z, rotation, height: 1.11 }, marker));
+      displays.push(productStand(productsRoot, mat, product, { x, z, rotation, height: 1.11 }, marker));
     }
     const wallSign = positionFor(staticRoot, side * 6.64, -0.82, rotation);
     sign(wallSign, 4.84, 0.63, [0, 2.45, 0.015],
-      textTexture(side < 0 ? 'KAMERA IP & ANALOG' : 'KAMERA RUMAH', side < 0 ? 'PoE  /  HD-TVI' : 'Wi-Fi  /  Pantau dari ponsel'));
+      textTexture(side < 0 ? 'KAMERA INDOOR' : 'KAMERA OUTDOOR', side < 0 ? 'Pan-tilt  /  Wi-Fi' : 'Pan-tilt  /  Tahan cuaca'));
   }
 
   const z = -6.81;
-  const backProducts = PRODUCTS.slice(6, 10);
+  const backProducts = [...indoor.slice(3), ...outdoor.slice(3)];
   for (const [i, product] of backProducts.entries()) {
-    const x = -2.51 + i * 1.97;
+    const x = 0.45 + (i - (backProducts.length - 1) / 2) * 1.97;
     cabinet(staticRoot, mat, backProducts, maps, x, z, 0, 1.79, 0.86);
     collisionBox(obstacles, x, z, 1.87, 0.94, 1.16);
     displays.push(productStand(productsRoot, mat, product, { x, z, rotation: 0, height: 1.11 }, marker));

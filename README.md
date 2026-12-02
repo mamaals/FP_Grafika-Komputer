@@ -29,7 +29,7 @@ Klik **Masuk toko** untuk langsung ke dalam. Di detail katalog, **Lihat di toko*
 | File | Bagian yang bisa diubah |
 | --- | --- |
 | `src/config.js` | Dimensi utama toko dan titik awal pemain |
-| `src/products.js` | Nama, deskripsi, dan spesifikasi produk demo. Urutan awal menentukan produk di etalase. |
+| `src/products.js` | Kamera, varian, dimensi, dan rujukan spek resmi. Harga opsional lewat atribut `price`. |
 | `src/world/store.js` | Fasad, kaca, atap, pagar, dan kanopi |
 | `src/world/interior.js` | Posisi etalase, rak, meja, dan monitor |
 | `src/world/exterior.js` | Jalan, pohon, rumah sekitar, dan langit |
@@ -38,4 +38,4 @@ Klik **Masuk toko** untuk langsung ke dalam. Di detail katalog, **Lihat di toko*
 | `src/player.js` | Gerak, tinggi kamera, dan collision pemain |
 | `src/ui.js`, `src/preview.js`, dan `src/style.css` | Katalog, tampilan 3D produk, dan antarmuka |
 
-Model dan tekstur dibuat dari kode. Detail produk memakai spesifikasi simulasi untuk demo kelas.
+Model dan tekstur dibuat dari kode. Geometri kamera mengikuti bentuk serta dimensi varian rujukan. Tautan spesifikasi produsen tersedia di detail produk.

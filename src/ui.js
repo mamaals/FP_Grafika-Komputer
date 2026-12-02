@@ -42,8 +42,8 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
       button.type = 'button';
       button.style.setProperty('--product-color', product.color);
       const labels = element('span', '');
-      labels.append(element('strong', product.name), element('small', product.brand + ' · ' + product.category));
-      labels.append(element('span', formatPrice(product.price), 'product-price'));
+      labels.append(element('strong', product.name), element('small', product.brand + ' · ' + product.megapixels + ' · ' + product.category));
+      if (product.price != null) labels.append(element('span', formatPrice(product.price), 'product-price'));
       const arrow = element('i', '→');
       arrow.setAttribute('aria-hidden', 'true');
       button.append(labels, arrow);
@@ -60,10 +60,16 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   function showProduct(product) {
     selection = product;
     byId('detail-brand').textContent = product.brand + ' / ' + product.category;
-    byId('detail-name').textContent = product.name;
-    byId('detail-price').textContent = formatPrice(product.price);
+    byId('detail-name').textContent = product.name + ' (' + product.megapixels + ')';
+    const price = byId('detail-price');
+    price.hidden = product.price == null;
+    price.textContent = price.hidden ? '' : formatPrice(product.price);
+    byId('detail-source').href = product.source;
     byId('detail-description').textContent = product.description;
-    byId('detail-specs').replaceChildren(...Object.entries(product.specs).map(([key, value]) => {
+    const { width, depth, height } = product.dimensions;
+    const dimension = [width, depth, height].map((value) => value.toLocaleString('id-ID')).join(' × ') + ' mm';
+    const specs = { Penempatan: product.category, ...product.specs, 'Dimensi (L × D × T)': dimension };
+    byId('detail-specs').replaceChildren(...Object.entries(specs).map(([key, value]) => {
       const row = document.createElement('div');
       row.append(element('dt', key), element('dd', value));
       return row;
