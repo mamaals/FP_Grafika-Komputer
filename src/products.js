@@ -1,8 +1,11 @@
-export const CATEGORY_ORDER = ['Semua', 'Indoor', 'Outdoor'];
+import { CATALOG_PRODUCTS } from './catalog-products.js';
 
-export const PRODUCTS = [
+export const CATEGORY_ORDER = ['Semua', 'Indoor', 'Outdoor', 'Belum pasti'];
+
+export const DISPLAY_PRODUCTS = [
   {
     id: 'ezviz-c6n',
+    price: 504000,
     brand: 'EZVIZ',
     name: 'C6N',
     category: 'Indoor',
@@ -27,6 +30,7 @@ export const PRODUCTS = [
   },
   {
     id: 'imou-ranger-2',
+    price: 319000,
     brand: 'Imou',
     name: 'Ranger 2',
     category: 'Indoor',
@@ -51,6 +55,7 @@ export const PRODUCTS = [
   },
   {
     id: 'ezviz-h6c',
+    price: 455000,
     brand: 'EZVIZ',
     name: 'H6c Pro 2K',
     category: 'Indoor',
@@ -75,6 +80,7 @@ export const PRODUCTS = [
   },
   {
     id: 'hilook-thc-t120-pc',
+    price: 228000,
     brand: 'HiLook',
     name: 'THC-T120-PC',
     category: 'Indoor',
@@ -98,6 +104,7 @@ export const PRODUCTS = [
   },
   {
     id: 'ezviz-h8c',
+    price: 1009000,
     brand: 'EZVIZ',
     name: 'H8c 2K+',
     category: 'Outdoor',
@@ -122,6 +129,7 @@ export const PRODUCTS = [
   },
   {
     id: 'imou-cruiser-sc',
+    price: 709000,
     brand: 'Imou',
     name: 'Cruiser SC',
     category: 'Outdoor',
@@ -145,3 +153,5 @@ export const PRODUCTS = [
     },
   },
 ];
+
+export const PRODUCTS = [...DISPLAY_PRODUCTS, ...CATALOG_PRODUCTS];

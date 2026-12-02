@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { PRODUCTS } from '../products.js';
+import { DISPLAY_PRODUCTS as PRODUCTS } from '../products.js';
 import { createCameraModel } from './cameras.js';
 import { beam, box, canvasTexture, collisionBox, cylinder, randomFrom, sign, standard } from './geometry.js';
 import { paintCamera, textTexture } from './signage.js';

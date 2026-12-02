@@ -36,7 +36,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     for (const button of filters.children) {
       button.setAttribute('aria-pressed', String(button.textContent === filter));
     }
-    const filtered = PRODUCTS.filter((product) => filter === 'Semua' || product.category === filter);
+    const filtered = PRODUCTS.filter((product) => filter === 'Semua' || product.category.split(' / ').includes(filter));
     list.replaceChildren(...filtered.map((product) => {
       const button = element('button', '', 'product-option');
       button.type = 'button';
@@ -64,24 +64,36 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     const price = byId('detail-price');
     price.hidden = product.price == null;
     price.textContent = price.hidden ? '' : formatPrice(product.price);
-    byId('detail-source').href = product.source;
+    const source = byId('detail-source');
+    source.hidden = !product.source;
+    if (product.source) source.href = product.source;
+    else source.removeAttribute('href');
     byId('detail-description').textContent = product.description;
-    const { width, depth, height } = product.dimensions;
-    const dimension = [width, depth, height].map((value) => value.toLocaleString('id-ID')).join(' × ') + ' mm';
-    const specs = { Penempatan: product.category, ...product.specs, 'Dimensi (L × D × T)': dimension };
+    const specs = { Penempatan: product.category, ...product.specs };
+    if (product.dimensions) {
+      const { width, depth, height } = product.dimensions;
+      specs['Dimensi (L × D × T)'] = [width, depth, height].map((value) => value.toLocaleString('id-ID')).join(' × ') + ' mm';
+    }
     byId('detail-specs').replaceChildren(...Object.entries(specs).map(([key, value]) => {
       const row = document.createElement('div');
       row.append(element('dt', key), element('dd', value));
       return row;
     }));
-    locate.hidden = !hasDisplay(product);
+    const hasModel = hasDisplay(product);
+    locate.hidden = !hasModel;
+    byId('product-stage').hidden = !hasModel;
+    byId('detail-view').classList.toggle('catalog-only', !hasModel);
     setView('detail', 'Detail kamera');
-    try {
-      preview ??= new ProductPreview(byId('preview'));
-      preview.show(product);
-    } catch (error) {
-      console.error(error);
-      byId('preview-caption').textContent = 'Pratinjau 3D tidak tersedia di perangkat ini.';
+    if (hasModel) {
+      try {
+        preview ??= new ProductPreview(byId('preview'));
+        preview.show(product);
+      } catch (error) {
+        console.error(error);
+        byId('preview-caption').textContent = 'Pratinjau 3D tidak tersedia di perangkat ini.';
+      }
+    } else {
+      preview?.hide();
     }
     byId('back').focus();
   }
