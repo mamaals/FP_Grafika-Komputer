@@ -78,20 +78,14 @@ function cabinet(root, mat, inventory, maps, x, z, rotation, width, depth, top =
 
 function markerTexture() {
   return canvasTexture(128, 128, (ctx) => {
-    const halo = ctx.createRadialGradient(64, 64, 10, 64, 64, 58);
-    halo.addColorStop(0.24, 'rgba(117,229,246,.48)');
-    halo.addColorStop(1, 'rgba(117,229,246,0)');
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, 128, 128);
-    ctx.fillStyle = '#14394b';
-    ctx.strokeStyle = '#a7e9f6';
-    ctx.lineWidth = 5;
+    ctx.fillStyle = '#162b3a';
+    ctx.strokeStyle = '#f5f2e9';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(64, 64, 27, 0, Math.PI * 2);
+    ctx.roundRect(43, 43, 42, 42, 4);
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = '#f1fbf9';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(54, 64);
     ctx.lineTo(74, 64);
