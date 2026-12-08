@@ -1,8 +1,14 @@
 import * as T from 'three';
-import { DISPLAY_PRODUCTS as PRODUCTS } from '../products.js';
+import { DISPLAY_PRODUCTS, PRODUCTS } from '../products.js';
 import { createCameraModel } from './cameras.js';
 import { beam, box, canvasTexture, collisionBox, cylinder, randomFrom, sign, standard } from './geometry.js';
 import { paintCamera, textTexture } from './signage.js';
+
+const extraProductIds = new Set(['ezviz-h1c', 'ezviz-h3c-color', 'hikvision-ds-2cd1121g0-i']);
+const showroomProducts = [...DISPLAY_PRODUCTS, ...PRODUCTS.filter(({ id }) => extraProductIds.has(id))];
+const sideCabinetDepth = 0.72;
+const backCabinetDepth = 0.86;
+const cabinetTopOverhang = 0.04;
 
 const positionFor = (root, x, z, rotation) => {
   const group = new T.Group();
@@ -43,7 +49,7 @@ function saleBox(root, product, texture, x, y, z, width, height, depth) {
   sign(root, width, height, [x, y, z + depth / 2 + 0.001], texture);
 }
 
-function cabinet(root, mat, inventory, maps, x, z, rotation, width, depth = 0.72, top = 1.11) {
+function cabinet(root, mat, inventory, maps, x, z, rotation, width, depth, top = 1.11) {
   const furniture = positionFor(root, x, z, rotation);
   box(furniture, mat.ink, 0, 0.13, 0, width, 0.17, depth);
   box(furniture, mat.glass, 0, 0.644, depth / 2, width, 0.91, 0.022, false);
@@ -52,7 +58,7 @@ function cabinet(root, mat, inventory, maps, x, z, rotation, width, depth = 0.72
   box(furniture, mat.blue, 0, 0.631, -depth / 2, width, 0.91, 0.028);
   for (const y of [0.214, 0.59, top - 0.05]) {
     box(furniture, mat.silver, 0, y, 0, width, 0.038, depth + 0.031);
-    if (y > 0.9) box(furniture, mat.navy, 0, y + 0.035, 0, width + 0.07, 0.065, depth + 0.08);
+    if (y > 0.9) box(furniture, mat.navy, 0, y + 0.035, 0, width + 0.07, 0.065, depth + cabinetTopOverhang * 2);
   }
   for (const barX of [-width / 2, 0, width / 2]) {
     for (const barZ of [-depth / 2, depth / 2]) {
@@ -96,13 +102,16 @@ function markerTexture() {
 }
 
 function productStand(root, mat, product, layout, marker) {
-  const { x, z, rotation, height } = layout;
+  const { x, z, rotation, height, depth } = layout;
   const display = positionFor(root, x, z, rotation);
   const label = textTexture(product.name, product.brand, { background: '#1c3441' });
 
   box(display, mat.ink, 0, height + 0.027, 0.06, 0.88, 0.054, 0.60);
   box(display, mat.silver, 0, height + 0.029, 0.38, 0.80, 0.064, 0.022);
-  sign(display, 0.67, 0.18, [0, height - 0.085, 0.379], label);
+  const labelY = height - 0.085;
+  const labelZ = depth / 2 + cabinetTopOverhang + 0.013;
+  box(display, mat.silver, 0, labelY, labelZ - 0.012, 0.69, 0.19, 0.02, false);
+  sign(display, 0.67, 0.18, [0, labelY, labelZ], label);
   const model = createCameraModel(product);
   model.position.set(0, height + 0.057, 0.044);
   model.scale.setScalar(1.16);
@@ -205,19 +214,21 @@ function workbench(root, mat, obstacles) {
 
 export function buildInterior(staticRoot, productsRoot, mat, obstacles) {
   const displays = [];
-  const maps = new Map(PRODUCTS.map((product) => [product.id, packagingTexture(product)]));
+  const maps = new Map(showroomProducts.map((product) => [product.id, packagingTexture(product)]));
   const marker = markerTexture();
-  const indoor = PRODUCTS.filter((product) => product.category === 'Indoor');
-  const outdoor = PRODUCTS.filter((product) => product.category === 'Outdoor');
+  const indoor = showroomProducts.filter((product) => product.category === 'Indoor');
+  const outdoor = showroomProducts.filter((product) => product.category === 'Outdoor');
   for (const side of [-1, 1]) {
     const x = side * 5.67;
     const rotation = -side * Math.PI / 2;
     const stock = (side < 0 ? indoor : outdoor).slice(0, 3);
+    const originalStock = stock.filter((product) => !extraProductIds.has(product.id));
     for (const [i, product] of stock.entries()) {
       const z = 1.33 - i * 2.09;
-      cabinet(staticRoot, mat, stock, maps, x, z, rotation, 1.84);
+      const inventory = extraProductIds.has(product.id) ? stock : originalStock;
+      cabinet(staticRoot, mat, inventory, maps, x, z, rotation, 1.84, sideCabinetDepth);
       collisionBox(obstacles, x, z, 0.84, 1.90, 1.16);
-      displays.push(productStand(productsRoot, mat, product, { x, z, rotation, height: 1.11 }, marker));
+      displays.push(productStand(productsRoot, mat, product, { x, z, rotation, height: 1.11, depth: sideCabinetDepth }, marker));
     }
     const wallSign = positionFor(staticRoot, side * 6.64, -0.82, rotation);
     sign(wallSign, 4.84, 0.63, [0, 2.45, 0.015],
@@ -226,11 +237,15 @@ export function buildInterior(staticRoot, productsRoot, mat, obstacles) {
 
   const z = -6.81;
   const backProducts = [...indoor.slice(3), ...outdoor.slice(3)];
-  for (const [i, product] of backProducts.entries()) {
-    const x = 0.45 + (i - (backProducts.length - 1) / 2) * 1.97;
-    cabinet(staticRoot, mat, backProducts, maps, x, z, 0, 1.79, 0.86);
+  const originalBackStock = backProducts.filter((product) => !extraProductIds.has(product.id));
+  const backPositions = [0.45, -1.52, 2.42];
+  for (const [i, x] of backPositions.entries()) {
+    const product = backProducts[i];
+    if (!product) break;
+    const inventory = extraProductIds.has(product.id) ? backProducts : originalBackStock;
+    cabinet(staticRoot, mat, inventory, maps, x, z, 0, 1.79, backCabinetDepth);
     collisionBox(obstacles, x, z, 1.87, 0.94, 1.16);
-    displays.push(productStand(productsRoot, mat, product, { x, z, rotation: 0, height: 1.11 }, marker));
+    displays.push(productStand(productsRoot, mat, product, { x, z, rotation: 0, height: 1.11, depth: backCabinetDepth }, marker));
   }
   box(staticRoot, mat.navy, 0.45, 3.02, -8.232, 6.91, 0.88, 0.05);
   sign(staticRoot, 6.88, 0.85, [0.45, 3.02, -8.201], textTexture('PRO-VISION CCTV', 'KAMERA DEMO', { align: 'center' }));

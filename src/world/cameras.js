@@ -212,6 +212,47 @@ function hilook(root) {
   logo(root, 'HiLook', 0.280, 0.674, 0.414, 0.119).rotation.y = 0.52;
 }
 
+function h1c(root) {
+  lathe(root, shell, [[0, 0], [0.275, 0], [0.297, 0.020], [0.267, 0.048],
+    [0.165, 0.102], [0.109, 0.153], [0.090, 0.215], [0, 0.215]]);
+  cylinder(root, shell, 0, 0.300, 0, 0.052, 0.056, 0.222);
+  rounded(root, shell, 0, 0.690, 0, 0.575, 0.605, 0.215, 0.092);
+  rounded(root, black, 0, 0.690, 0.034, 0.538, 0.569, 0.157, 0.075);
+  lens(root, 0, 0.773, 0.114, 0.115);
+  logo(root, 'EZVIZ', 0, 0.592, 0.114, 0.176);
+  for (const side of [-1, 1]) disk(root, bezel, side * 0.169, 0.505, 0.113, 0.011, 0.006);
+}
+
+function h3cColor(root) {
+  const body = at(root, 'Bodi bullet', 0, 0.260, 0);
+  body.rotation.x = Math.PI / 2;
+  lathe(body, shell, [[0, -0.435], [0.245, -0.435], [0.250, -0.413],
+    [0.250, -0.365], [0.156, -0.361], [0.135, -0.293], [0.107, -0.222],
+    [0.051, -0.199], [0.051, -0.131], [0.076, -0.130], [0.082, -0.095],
+    [0.153, -0.054], [0.224, 0.004], [0.247, 0.061], [0.255, 0.150],
+    [0.252, 0.387], [0.232, 0.423], [0, 0.423]]);
+  disk(root, blue, 0, 0.260, 0.151, 0.256, 0.007);
+  disk(root, black, 0, 0.260, 0.426, 0.213, 0.018);
+  lens(root, 0, 0.275, 0.438, 0.113);
+  for (const side of [-1, 1]) lamp(root, emitter, side * 0.091, 0.146, 0.437, 0.026);
+  logo(root, 'EZVIZ', 0.254, 0.286, 0.255, 0.119).rotation.y = Math.PI / 2;
+}
+
+const domeCover = new T.MeshPhysicalMaterial({
+  color: '#879aa5', roughness: 0.15, transparent: true, opacity: 0.35, depthWrite: false,
+});
+
+function hikvisionDome(root) {
+  lathe(root, shell, [[0, 0.463], [0.325, 0.463], [0.394, 0.477], [0.456, 0.505],
+    [0.491, 0.548], [0.493, 0.790], [0.486, 0.831], [0.450, 0.858], [0, 0.858]]);
+  ellipsoid(root, black, 0, 0.460, 0, 0.320, 0.153, 0.320);
+  ellipsoid(root, bezel, 0, 0.337, 0.033, 0.192, 0.193, 0.230);
+  lens(root, 0, 0.308, 0.257, 0.125);
+  const cover = new T.SphereGeometry(0.372, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+  mesh(root, cover, domeCover, 0, 0.473, 0, false);
+  logo(root, 'HIKVISION', 0, 0.676, 0.495, 0.222);
+}
+
 const builders = {
   'ezviz-c6n': (root) => ezvizIndoor(root, false),
   'imou-ranger-2-3mp': ranger,
@@ -219,6 +260,15 @@ const builders = {
   'hilook-thc-t120-pc': hilook,
   'ezviz-h8c-4mp': h8c,
   'imou-cruiser-sc-3mp': cruiser,
+  'ezviz-h1c': h1c,
+  'ezviz-h3c-color': h3cColor,
+  'hikvision-ds-2cd1121g0-i': hikvisionDome,
+};
+
+const catalogModelDimensions = {
+  'ezviz-h1c': { width: 53.89, depth: 53.89, height: 90.3 },
+  'ezviz-h3c-color': { width: 72, depth: 157, height: 72 },
+  'hikvision-ds-2cd1121g0-i': { width: 110.8, depth: 110.8, height: 85.2 },
 };
 
 export function createCameraModel(product) {
@@ -231,7 +281,7 @@ export function createCameraModel(product) {
   const bounds = new T.Box3().setFromObject(model);
   const size = bounds.getSize(new T.Vector3());
   const center = bounds.getCenter(new T.Vector3());
-  const { width, height, depth } = product.dimensions;
+  const { width, height, depth } = product.dimensions ?? catalogModelDimensions[product.id];
   model.scale.set(width / size.x, height / size.y, depth / size.z).multiplyScalar(sceneUnitsPerMillimeter);
   model.position.set(-center.x * model.scale.x, -bounds.min.y * model.scale.y, -center.z * model.scale.z);
   root.add(model);
