@@ -220,7 +220,7 @@ export function buildExterior(root, mat, obstacles) {
     [-7.95, -8.2, 8.5, 205, 'shade'], [4.4, -11.0, 8.1, 42, 'shade'],
     [12.0, -10.8, 8.5, 218, 'shade'], [-16, -10.5, 8.4, 394, 'shade'],
     [21, -8.5, 9.7, 45, 'pine'], [-21, -7.0, 7.4, 571, 'shade'],
-    [6.95, 6.48, 1.45, 914, 'shade'], [-7.18, 6.56, 1.45, 634, 'shade'],
+    [7.95, 6.56, 1.45, 914, 'shade'], [-7.95, 6.56, 1.45, 634, 'shade'],
   ];
   for (const [x, z, height, seed, species] of trees) {
     if (height < 2) {
