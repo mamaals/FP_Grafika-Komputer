@@ -25,6 +25,7 @@ function start() {
   const hitMeshes = displays.flatMap(({ target, icon }) => [target, icon]);
   const displayById = new Map(displays.map((display) => [display.product.id, display]));
   const inspect = byId('inspect');
+  const inspectProduct = byId('inspect-product');
   const crosshair = byId('crosshair');
   let target = null;
   let paused = false;
@@ -34,16 +35,35 @@ function start() {
   const lastPosition = new T.Vector3();
   const lastOrientation = new T.Quaternion();
 
+  const keyCaps = {
+    KeyW: document.querySelector('[data-key="KeyW"]'),
+    KeyA: document.querySelector('[data-key="KeyA"]'),
+    KeyS: document.querySelector('[data-key="KeyS"]'),
+    KeyD: document.querySelector('[data-key="KeyD"]'),
+    Shift: document.querySelector('[data-key="Shift"]'),
+  };
+
+  function syncHudKeys() {
+    const keys = player.keys;
+    keyCaps.KeyW?.classList.toggle('pressed', keys.has('KeyW') || keys.has('ArrowUp'));
+    keyCaps.KeyA?.classList.toggle('pressed', keys.has('KeyA') || keys.has('ArrowLeft'));
+    keyCaps.KeyS?.classList.toggle('pressed', keys.has('KeyS') || keys.has('ArrowDown'));
+    keyCaps.KeyD?.classList.toggle('pressed', keys.has('KeyD') || keys.has('ArrowRight'));
+    keyCaps.Shift?.classList.toggle('pressed', keys.has('ShiftLeft') || keys.has('ShiftRight'));
+  }
+
   const ui = createUI({
     hasDisplay: (product) => displayById.has(product.id),
     onPause: (pause) => {
       paused = pause;
       player.setPaused(pause);
+      syncHudKeys();
     },
     onLocate: (product) => {
       const display = displayById.get(product.id);
       if (!display) return;
-      player.place(display.viewPosition, display.viewYaw, -0.15);
+      player.glideTo(display.viewPosition, display.viewYaw, -0.15);
+      needsRender = true;
       beginVisit();
     },
   });
@@ -103,12 +123,13 @@ function start() {
   }
 
   function goInside() {
-    player.place(STORE.interiorSpawn, 0, -0.04);
+    player.glideTo(STORE.interiorSpawn, 0, -0.04);
+    needsRender = true;
     beginVisit();
   }
 
   function goOutside() {
-    player.place(START.position, START.yaw, START.pitch);
+    player.glideTo(START.position, START.yaw, START.pitch);
     began = false;
     needsRender = true;
     byId('welcome').hidden = false;
@@ -125,6 +146,7 @@ function start() {
     if (paused || event.altKey || event.ctrlKey || event.metaKey) return;
     if (player.input(event.code, true)) {
       event.preventDefault();
+      syncHudKeys();
       if (event.code !== 'ShiftLeft' && event.code !== 'ShiftRight') beginVisit();
     }
     if (event.repeat) return;
@@ -132,17 +154,26 @@ function start() {
     if (event.code === 'KeyC') ui.showCatalog();
     if (event.code === 'KeyE' && target) ui.showProduct(target);
   });
-  window.addEventListener('keyup', (event) => player.input(event.code, false));
-  window.addEventListener('blur', () => player.setPaused(paused));
+  window.addEventListener('keyup', (event) => {
+    if (player.input(event.code, false)) syncHudKeys();
+  });
+  window.addEventListener('blur', () => {
+    player.setPaused(paused);
+    syncHudKeys();
+  });
 
   for (const button of document.querySelectorAll('[data-move]')) {
     button.addEventListener('pointerdown', (event) => {
       button.setPointerCapture(event.pointerId);
       player.input(button.dataset.move, true);
+      syncHudKeys();
       beginVisit();
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      button.addEventListener(type, () => player.input(button.dataset.move, false));
+      button.addEventListener(type, () => {
+        player.input(button.dataset.move, false);
+        syncHudKeys();
+      });
     }
   }
 
@@ -179,17 +210,20 @@ function start() {
         target = nextTarget;
         inspect.hidden = !target;
         crosshair.classList.toggle('active', Boolean(target));
-        if (target) inspect.lastElementChild.textContent = 'Periksa ' + target.name;
+        if (target) {
+          inspectProduct.textContent = target.brand + ' ' + target.name;
+        }
       }
       const { x, z } = player.position;
-      const where = Math.abs(x) < STORE.width / 2 && z < STORE.front && z > STORE.back ? 'DI DALAM TOKO' : 'DEPAN TOKO';
+      const inside = Math.abs(x) < STORE.width / 2 && z < STORE.front && z > STORE.back;
+      const where = inside ? 'Di dalam toko' : 'Depan toko';
       if (lastLocation !== where) {
         lastLocation = where;
         needsRender = true;
         byId('location').textContent = where;
       }
       for (const display of displays) {
-        const visible = where === 'DI DALAM TOKO' && player.focusPoint.distanceToSquared(display.center) < 8.5 ** 2;
+        const visible = inside && player.focusPoint.distanceToSquared(display.center) < 8.5 ** 2;
         if (display.icon.visible !== visible) needsRender = true;
         display.icon.visible = visible;
         display.icon.scale.setScalar(target === display.product ? 0.42 : 0.32);

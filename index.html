@@ -3,102 +3,230 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#11202a">
+  <meta name="theme-color" content="#101a22">
   <title>Pro-Vision CCTV | Showroom 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
 </head>
 <body>
-  <main>
-    <canvas id="world" aria-label="Showroom CCTV 3D"></canvas>
+  <main class="showroom-app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><i></i></span>
-        <span><strong>PRO-VISION</strong><small>CCTV SHOWROOM</small></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">
+            <rect x="3" y="6" width="14" height="12" rx="1"></rect>
+            <circle cx="10" cy="12" r="3"></circle>
+            <path d="M17 10l4-2v8l-4-2"></path>
+          </svg>
+        </span>
+        <strong>Pro-Vision <span>CCTV</span></strong>
       </div>
-      <div class="mode" aria-label="Sudut pandang">
+
+      <div class="mode" role="group" aria-label="Sudut pandang">
         <button id="first" type="button" aria-pressed="true">First person</button>
         <button id="third" type="button" aria-pressed="false">Third person</button>
+        <kbd aria-hidden="true" title="Tekan V untuk ganti sudut pandang">V</kbd>
       </div>
-      <div class="top-actions">
-        <button id="help" class="help-icon" type="button" aria-label="Panduan kontrol" title="Panduan kontrol">?</button>
-        <button id="catalog" class="catalog-button" type="button"><span class="grid-icon" aria-hidden="true"></span>Katalog</button>
-      </div>
+
+      <nav class="top-actions" aria-label="Menu showroom">
+        <button id="help" class="help-button" type="button" aria-haspopup="dialog" aria-controls="panel">
+          <svg class="icon" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
+            <rect x="2" y="4" width="14" height="10" rx="1.5"></rect>
+            <path d="M5 7.5h1M8.5 7.5h1M12 7.5h1M6 10.5h6"></path>
+          </svg>
+          <span>Kontrol</span>
+        </button>
+        <button id="catalog" class="catalog-button" type="button" aria-haspopup="dialog" aria-controls="panel" aria-keyshortcuts="C">
+          <svg class="icon" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="5" height="5"></rect>
+            <rect x="10.5" y="2.5" width="5" height="5"></rect>
+            <rect x="2.5" y="10.5" width="5" height="5"></rect>
+            <rect x="10.5" y="10.5" width="5" height="5"></rect>
+          </svg>
+          <span>Katalog</span>
+          <kbd aria-hidden="true">C</kbd>
+        </button>
+      </nav>
     </header>
 
-    <span id="crosshair" class="crosshair" aria-hidden="true"></span>
-    <button id="inspect" class="inspect" type="button" hidden><kbd>E</kbd><span></span></button>
+    <div class="showroom-stage">
+      <canvas id="world" aria-label="Showroom CCTV 3D"></canvas>
 
-    <div class="bottom">
-      <section id="welcome" class="welcome">
-        <div class="location"><span></span>TAMPAK DEPAN</div>
-        <h1>Pro-Vision <span>CCTV</span></h1>
-        <p>Jelajahi toko dan lihat detail kamera dari dekat.</p>
-        <button id="enter" class="primary" type="button">Masuk toko <span aria-hidden="true">→</span></button>
-      </section>
-      <button id="return" class="return-button" type="button" hidden>← Tampak depan</button>
-      <aside class="walk-guide" aria-label="Kontrol singkat">
-        <div class="location"><span></span><span id="location">DEPAN TOKO</span></div>
-        <div class="guide-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Jalan</span></div>
-        <div class="guide-row"><span class="mouse-icon" aria-hidden="true"></span><span>Klik + geser untuk melihat</span></div>
-      </aside>
+      <span id="crosshair" class="crosshair" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+          <path class="reticle-bracket" d="M10 14V10H14M22 10H26V14M26 22V26H22M14 26H10V22" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"></path>
+          <circle class="reticle-dot" cx="18" cy="18" r="1.75" fill="currentColor"></circle>
+        </svg>
+      </span>
+
+      <button id="inspect" class="inspect" type="button" aria-haspopup="dialog" aria-controls="panel" aria-keyshortcuts="E" hidden>
+        <kbd aria-hidden="true">E</kbd>
+        <span class="inspect-copy">
+          <span class="inspect-label">Periksa kamera</span>
+          <strong id="inspect-product"></strong>
+        </span>
+        <svg class="inspect-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+          <path d="M6 3.5L10.5 8L6 12.5"></path>
+        </svg>
+      </button>
+
+      <div class="stage-actions">
+        <section id="welcome" class="welcome">
+          <h1>Showroom CCTV</h1>
+          <p>Lihat bentuk, dimensi, dan spesifikasi kamera langsung dari etalase virtual.</p>
+          <button id="enter" class="primary" type="button">Masuk toko</button>
+        </section>
+        <button id="return" class="return-button" type="button" hidden>
+          <svg class="icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+            <path d="M12.5 8H4M7.5 4.5L4 8l3.5 3.5"></path>
+          </svg>
+          <span>Tampak depan</span>
+        </button>
+      </div>
+
+      <div class="touch-pad" role="group" aria-label="Kontrol jalan layar sentuh">
+        <button type="button" data-move="KeyW" aria-label="Maju">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M8 12.5V4M4.5 7.5L8 4l3.5 3.5"></path></svg>
+        </button>
+        <button type="button" data-move="KeyA" aria-label="Kiri">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M12.5 8H4M7.5 4.5L4 8l3.5 3.5"></path></svg>
+        </button>
+        <button type="button" data-move="KeyS" aria-label="Mundur">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M8 3.5V12M4.5 8.5L8 12l3.5-3.5"></path></svg>
+        </button>
+        <button type="button" data-move="KeyD" aria-label="Kanan">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M3.5 8H12M8.5 4.5L12 8l-3.5 3.5"></path></svg>
+        </button>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
     </div>
 
-    <div class="touch-pad" aria-label="Kontrol jalan layar sentuh">
-      <button type="button" data-move="KeyW" aria-label="Maju">↑</button>
-      <button type="button" data-move="KeyA" aria-label="Kiri">←</button>
-      <button type="button" data-move="KeyS" aria-label="Mundur">↓</button>
-      <button type="button" data-move="KeyD" aria-label="Kanan">→</button>
-    </div>
-    <p id="error" class="error" role="alert" hidden></p>
+    <footer class="showroom-bar">
+      <span class="location-wrap">
+        <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
+          <circle cx="8" cy="7" r="2.25"></circle>
+          <path d="M13 7c0 3.7-5 7-5 7S3 10.7 3 7a5 5 0 0 1 10 0Z"></path>
+        </svg>
+        <span class="location" id="location">Depan toko</span>
+      </span>
+      <div class="walk-guide" aria-label="Kontrol singkat">
+        <span class="walk-keys"><kbd data-key="KeyW">W</kbd><kbd data-key="KeyA">A</kbd><kbd data-key="KeyS">S</kbd><kbd data-key="KeyD">D</kbd> Jalan</span>
+        <span class="walk-sprint"><kbd data-key="Shift">Shift</kbd> Cepat</span>
+        <span>Klik dan geser untuk melihat</span>
+      </div>
+      <span class="touch-guide">Geser untuk melihat</span>
+    </footer>
   </main>
 
   <dialog id="panel" aria-labelledby="panel-title">
     <div class="panel-header">
-      <h2 id="panel-title">Katalog CCTV</h2>
-      <button id="close" class="close" type="button" aria-label="Tutup">×</button>
+      <h2 id="panel-title" tabindex="-1">Katalog kamera</h2>
+      <button id="close" class="close" type="button" aria-label="Tutup dialog">
+        <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" aria-hidden="true">
+          <path d="M4.5 4.5l9 9M13.5 4.5l-9 9"></path>
+        </svg>
+      </button>
     </div>
+
     <div id="catalog-view">
       <div class="catalog-controls">
-        <label>Cari kamera<input id="camera-search" type="search" placeholder="Merek atau model" autocomplete="off"></label>
-        <label>Merek<select id="camera-brand"><option value="">Semua merek</option></select></label>
-        <button id="clear-camera-filters" class="catalog-button" type="button">Reset filter</button>
-      </div>
-      <div id="filters" class="filters" aria-label="Jenis kamera"></div>
-      <p id="camera-count" class="catalog-count" role="status"></p>
-      <div id="product-list" class="product-list"></div>
-      <p id="empty-catalog" hidden>Tidak ada kamera yang cocok dengan filter.</p>
-      <p class="catalog-note">Bentuk 3D dan spesifikasi mengacu pada varian produk yang tercantum.</p>
-    </div>
-    <div id="detail-view" hidden>
-      <button id="back" class="text-button" type="button">← Semua produk</button>
-      <div class="detail-layout">
-        <div id="product-stage" class="product-stage">
-          <div id="preview" aria-label="Model produk 3D yang bisa diputar"></div>
-          <p id="preview-caption">Geser untuk memutar · Gulir untuk perbesar</p>
+        <label class="search-field">
+          <span>Cari kamera</span>
+          <span class="input-shell">
+            <svg class="search-icon" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+              <circle cx="8" cy="8" r="5"></circle>
+              <path d="M12 12l3.5 3.5"></path>
+            </svg>
+            <input id="camera-search" type="search" placeholder="Merek atau model" autocomplete="off">
+          </span>
+        </label>
+        <label class="select-field-wrap">
+          <span>Merek</span>
+          <span class="select-shell">
+            <select id="camera-brand"><option value="">Semua merek</option></select>
+            <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+              <path d="M4.5 6.5L8 10l3.5-3.5"></path>
+            </svg>
+          </span>
+        </label>
+        <div class="placement-field">
+          <span id="placement-label">Penempatan</span>
+          <div id="filters" class="filters" role="group" aria-labelledby="placement-label"></div>
         </div>
+      </div>
+
+      <div class="catalog-results">
+        <p id="camera-count" class="catalog-count" role="status"></p>
+        <div id="applied-filters" class="applied-filters" role="group" aria-label="Filter aktif" hidden>
+          <button id="remove-camera-search" type="button" hidden></button>
+          <button id="remove-camera-brand" type="button" hidden></button>
+          <button id="remove-camera-placement" type="button" hidden></button>
+          <button id="clear-camera-filters" class="text-button" type="button">Hapus semua</button>
+        </div>
+      </div>
+
+      <div id="product-list" class="product-list"></div>
+
+      <div id="empty-catalog" class="empty-catalog" hidden>
+        <p>Tidak ada kamera yang cocok.</p>
+        <p>Ubah kata kunci atau hapus filter untuk melihat kamera lainnya.</p>
+      </div>
+    </div>
+
+    <div id="detail-view" hidden>
+      <button id="back" class="text-button back-button" type="button">
+        <svg class="icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+          <path d="M12.5 8H4M7.5 4.5L4 8l3.5 3.5"></path>
+        </svg>
+        <span>Kembali ke katalog</span>
+      </button>
+
+      <div class="detail-layout">
+        <figure class="product-stage">
+          <img id="detail-image" alt="" width="384" height="320" hidden>
+          <div id="preview" aria-label="Model produk 3D yang bisa diputar" hidden></div>
+          <figcaption id="preview-caption" hidden>Geser untuk memutar, gulir atau cubit untuk memperbesar</figcaption>
+        </figure>
+
         <article class="product-copy">
           <div id="detail-brand" class="product-brand"></div>
           <h3 id="detail-name"></h3>
           <div id="detail-price" class="detail-price"></div>
           <p id="detail-description"></p>
-          <dl id="detail-specs"></dl>
-          <a id="detail-source" class="detail-source" target="_blank" rel="noopener noreferrer">Spesifikasi produsen ↗</a>
           <div class="detail-actions">
-            <button id="simulate" class="primary" type="button">Simulasi kamera <span aria-hidden="true">→</span></button>
-            <button id="locate" class="catalog-button" type="button">Lihat di toko <span aria-hidden="true">→</span></button>
+            <button id="locate" class="locate-button" type="button">
+              <svg class="icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
+                <circle cx="8" cy="8" r="4.5"></circle>
+                <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"></path>
+              </svg>
+              <span>Lihat di toko</span>
+            </button>
+            <button id="simulate" class="primary" type="button">Simulasi kamera</button>
           </div>
+          <dl id="detail-specs"></dl>
+          <a id="detail-source" class="detail-source" target="_blank" rel="noopener noreferrer">
+            <span>Spesifikasi produsen</span>
+            <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
+              <path d="M6.5 3.5H12.5V9.5M12.5 3.5L5.5 10.5"></path>
+            </svg>
+          </a>
         </article>
       </div>
     </div>
+
     <div id="help-view" hidden>
       <dl>
         <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Berjalan. Di layar sentuh, pakai tombol panah.</dd></div>
         <div><dt>Klik dan geser</dt><dd>Melihat sekeliling. Di layar sentuh, geser area 3D.</dd></div>
         <div><dt><kbd>Shift</kbd></dt><dd>Berjalan lebih cepat.</dd></div>
-        <div><dt><kbd>V</kbd></dt><dd>Ganti first person dan third person.</dd></div>
-        <div><dt><kbd>E</kbd> atau klik tanda +</dt><dd>Periksa kamera yang ada di dekatmu.</dd></div>
+        <div><dt><kbd>V</kbd></dt><dd>Ganti sudut pandang first person atau third person.</dd></div>
+        <div><dt><kbd>E</kbd> atau klik objek</dt><dd>Periksa kamera yang ada di dekatmu.</dd></div>
         <div><dt><kbd>C</kbd></dt><dd>Buka katalog dari mana saja.</dd></div>
       </dl>
     </div>
+
     <div id="simulation" hidden></div>
   </dialog>
   <script type="module" src="/src/main.js"></script>

@@ -62,6 +62,7 @@ export class Player {
     this.viewRotation = new T.Euler(0, 0, 0, 'YXZ');
     this.focusPoint = new T.Vector3();
     this.cameraOffset = new T.Vector3();
+    this.glide = null;
     this.avatar = createAvatar();
     this.avatar.root.visible = false;
     scene.add(this.avatar.root);
@@ -85,7 +86,10 @@ export class Player {
       this.pointer.travel += Math.hypot(dx, dy);
       this.yaw -= dx * 0.0042;
       this.pitch = limit(this.pitch - dy * 0.0042, -1.18, 1.18);
-      if (this.pointer.travel > 5) this.canvas.classList.add('dragging');
+      if (this.pointer.travel > 5) {
+        this.glide = null;
+        this.canvas.classList.add('dragging');
+      }
     });
     this.canvas.addEventListener('pointerup', (event) => {
       if (this.pointer?.id !== event.pointerId) return;
@@ -104,8 +108,12 @@ export class Player {
 
   input(code, pressed) {
     if (!movementKeys.has(code)) return false;
-    if (pressed && !this.paused) this.keys.add(code);
-    else this.keys.delete(code);
+    if (pressed && !this.paused) {
+      if (code !== 'ShiftLeft' && code !== 'ShiftRight') this.glide = null;
+      this.keys.add(code);
+    } else {
+      this.keys.delete(code);
+    }
     return true;
   }
 
@@ -123,11 +131,35 @@ export class Player {
   }
 
   place(position, yaw, pitch = 0) {
+    this.glide = null;
     this.position.set(...position);
     this.yaw = yaw;
     this.pitch = pitch;
     this.velocity.set(0, 0, 0);
     this.update(0);
+  }
+
+  glideTo(position, yaw, pitch = 0) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.place(position, yaw, pitch);
+      return;
+    }
+    const target = new T.Vector3(...position);
+    const distance = this.position.distanceTo(target);
+    const deltaYaw = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw));
+    const duration = limit(0.45 + distance * 0.024, 0.45, 0.85);
+    this.velocity.set(0, 0, 0);
+    this.walkBlend = 0;
+    this.glide = {
+      elapsed: 0,
+      duration,
+      fromPos: this.position.clone(),
+      toPos: target,
+      fromYaw: this.yaw,
+      toYaw: this.yaw + deltaYaw,
+      fromPitch: this.pitch,
+      toPitch: pitch,
+    };
   }
 
   isBlocked(x, z, padding = radius, y = 0) {
@@ -169,7 +201,17 @@ export class Player {
 
   update(dt) {
     if (this.paused && dt) return;
-    this.move(dt);
+    if (this.glide && dt) {
+      this.glide.elapsed += dt;
+      const raw = Math.min(1, this.glide.elapsed / this.glide.duration);
+      const ease = raw < 0.5 ? 4 * raw * raw * raw : 1 - ((-2 * raw + 2) ** 3) / 2;
+      this.position.lerpVectors(this.glide.fromPos, this.glide.toPos, ease);
+      this.yaw = T.MathUtils.lerp(this.glide.fromYaw, this.glide.toYaw, ease);
+      this.pitch = T.MathUtils.lerp(this.glide.fromPitch, this.glide.toPitch, ease);
+      if (raw >= 1) this.glide = null;
+    } else {
+      this.move(dt);
+    }
     const thirdPerson = this.mode === 'third';
     const bob = Math.sin(this.walkTime * 2) * this.walkBlend * 0.022;
     this.viewRotation.set(this.pitch, this.yaw, 0);

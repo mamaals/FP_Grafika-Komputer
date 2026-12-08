@@ -7,6 +7,7 @@ import './simulation/style.css';
 export const byId = (id) => document.getElementById(id);
 const formatPrice = (price) => 'Rp' + price.toLocaleString('id-ID');
 const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+const productPhoto = (product) => import.meta.env.BASE_URL + 'camera-images/' + product.id + '.webp';
 const camerasById = new Map(cameras.map((camera) => [camera.id, camera]));
 
 function element(tag, content, className) {
@@ -23,11 +24,22 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   const filters = byId('filters');
   const search = byId('camera-search');
   const brand = byId('camera-brand');
+  const appliedFilters = byId('applied-filters');
+  const removeSearch = byId('remove-camera-search');
+  const removeBrand = byId('remove-camera-brand');
+  const removePlacement = byId('remove-camera-placement');
+  const resultCount = byId('camera-count');
+  const emptyCatalog = byId('empty-catalog');
+  const detailImage = byId('detail-image');
+  const previewContainer = byId('preview');
+  const previewCaption = byId('preview-caption');
   const locate = byId('locate');
   const simulate = byId('simulate');
   const simulation = byId('simulation');
   let filter = 'Semua';
   let selection;
+  let catalogCard;
+  let catalogScroll = 0;
   let preview;
   let unmountSimulation;
 
@@ -38,6 +50,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
 
   function setView(view, label) {
     stopSimulation();
+    panel.dataset.view = view;
     title.textContent = label;
     for (const name of ['catalog', 'detail', 'help']) byId(name + '-view').hidden = name !== view;
     simulation.hidden = view !== 'simulation';
@@ -63,13 +76,33 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
       button.hidden = !matches;
       count += Number(matches);
     }
-    byId('camera-count').textContent = count + ' kamera';
-    byId('empty-catalog').hidden = count > 0;
+    const hasSearch = terms.length > 0;
+    const hasBrand = Boolean(brand.value);
+    const hasPlacement = filter !== 'Semua';
+    const hasFilters = hasSearch || hasBrand || hasPlacement;
+    appliedFilters.hidden = !hasFilters;
+    removeSearch.hidden = !hasSearch;
+    removeBrand.hidden = !hasBrand;
+    removePlacement.hidden = !hasPlacement;
+    removeSearch.textContent = 'Pencarian: ' + search.value.trim() + ' ×';
+    removeBrand.textContent = 'Merek: ' + brand.value + ' ×';
+    removePlacement.textContent = 'Penempatan: ' + filter + ' ×';
+    removeSearch.setAttribute('aria-label', 'Hapus pencarian ' + search.value.trim());
+    removeBrand.setAttribute('aria-label', 'Hapus filter merek ' + brand.value);
+    removePlacement.setAttribute('aria-label', 'Hapus filter penempatan ' + filter);
+    resultCount.textContent = hasFilters ? `${count} dari ${PRODUCTS.length} kamera` : `${count} kamera`;
+    emptyCatalog.hidden = count > 0;
   }
 
-  function showCatalog() {
+  function showCatalog(restorePosition = false) {
     filterProducts();
-    setView('catalog', 'Katalog CCTV');
+    setView('catalog', 'Katalog kamera');
+    if (restorePosition && catalogCard) {
+      panel.scrollTop = catalogScroll;
+      catalogCard.focus({ preventScroll: true });
+    } else {
+      title.focus({ preventScroll: true });
+    }
   }
 
   function showProduct(product) {
@@ -97,16 +130,22 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     const hasModel = hasDisplay(product);
     simulate.hidden = !camerasById.has(product.id);
     locate.hidden = !hasModel;
-    byId('product-stage').hidden = !hasModel;
-    byId('detail-view').classList.toggle('catalog-only', !hasModel);
+    detailImage.src = productPhoto(product);
+    detailImage.alt = product.brand + ' ' + product.name;
+    detailImage.hidden = hasModel;
+    previewContainer.hidden = !hasModel;
+    previewCaption.hidden = !hasModel;
     setView('detail', 'Detail kamera');
     if (hasModel) {
       try {
-        preview ??= new ProductPreview(byId('preview'));
+        preview ??= new ProductPreview(previewContainer);
         preview.show(product);
       } catch (error) {
         console.error(error);
-        byId('preview-caption').textContent = 'Pratinjau 3D tidak tersedia di perangkat ini.';
+        preview?.hide();
+        previewContainer.hidden = true;
+        previewCaption.hidden = true;
+        detailImage.hidden = false;
       }
     } else {
       preview?.hide();
@@ -117,20 +156,31 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   const cards = PRODUCTS.map((product) => {
     const button = element('button', '', 'product-option');
     button.type = 'button';
+    const media = element('span', '', 'product-media');
     const image = element('img', '', 'product-image');
-    image.src = import.meta.env.BASE_URL + 'camera-images/' + product.id + '.webp';
+    image.src = productPhoto(product);
     image.alt = '';
     image.width = 384;
     image.height = 320;
     image.loading = 'lazy';
     image.decoding = 'async';
-    const labels = element('span', '');
-    labels.append(element('strong', product.name), element('small', product.brand + ' · ' + product.megapixels + ' · ' + product.category));
+    media.append(image, element('span', product.megapixels, 'product-mp'));
+    const labels = element('span', '', 'product-labels');
+    const head = element('span', '', 'product-head');
+    head.append(element('span', product.brand, 'product-make'));
+    if (hasDisplay(product)) head.append(element('span', 'Etalase 3D', 'product-in-store'));
+    labels.append(
+      head,
+      element('strong', product.name, 'product-title'),
+      element('small', product.category),
+    );
     if (product.price != null) labels.append(element('span', formatPrice(product.price), 'product-price'));
-    const arrow = element('i', '→');
-    arrow.setAttribute('aria-hidden', 'true');
-    button.append(image, labels, arrow);
-    button.addEventListener('click', () => showProduct(product));
+    button.append(media, labels);
+    button.addEventListener('click', () => {
+      catalogCard = button;
+      catalogScroll = panel.scrollTop;
+      showProduct(product);
+    });
     const searchText = normalize([product.brand, product.name, product.megapixels].join(' '));
     return { product, button, searchText };
   });
@@ -151,19 +201,34 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
 
   search.addEventListener('input', filterProducts);
   brand.addEventListener('change', filterProducts);
+  removeSearch.addEventListener('click', () => {
+    search.value = '';
+    filterProducts();
+    search.focus();
+  });
+  removeBrand.addEventListener('click', () => {
+    brand.value = '';
+    filterProducts();
+    brand.focus();
+  });
+  removePlacement.addEventListener('click', () => {
+    filter = 'Semua';
+    filterProducts();
+    filters.firstElementChild.focus();
+  });
   byId('clear-camera-filters').addEventListener('click', () => {
     search.value = brand.value = '';
     filter = 'Semua';
     filterProducts();
     search.focus();
   });
-  byId('catalog').addEventListener('click', showCatalog);
+  byId('catalog').addEventListener('click', () => showCatalog());
   byId('help').addEventListener('click', () => setView('help', 'Panduan kontrol'));
   byId('close').addEventListener('click', () => panel.close());
-  byId('back').addEventListener('click', showCatalog);
+  byId('back').addEventListener('click', () => showCatalog(true));
   simulate.addEventListener('click', () => {
     const camera = camerasById.get(selection.id);
-    setView('simulation', 'Simulasi · ' + camera.name);
+    setView('simulation', 'Simulasi: ' + camera.name);
     unmountSimulation = mountCctvDemo(simulation, camera);
     simulation.querySelector('[data-back-to-product]').focus();
   });
@@ -182,6 +247,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   panel.addEventListener('close', () => {
     if (panel.open) return;
     stopSimulation();
+    catalogCard = undefined;
     simulation.hidden = true;
     panel.classList.remove('simulating');
     preview?.hide();
