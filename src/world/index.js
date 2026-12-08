@@ -62,7 +62,7 @@ export function createWorld() {
   const furniture = new T.Group();
   const products = new T.Group();
   scene.add(exterior, store, furniture, products);
-  buildSky(scene);
+  const sky = buildSky(scene);
   lightWorld(scene);
   const obstacles = [];
   const materials = createMaterials();
@@ -70,5 +70,5 @@ export function createWorld() {
   buildStore(store, materials, obstacles);
   const displays = buildInterior(furniture, products, materials, obstacles);
   for (const root of [exterior, store, furniture, products]) batchStatic(root);
-  return { scene, obstacles, displays };
+  return { scene, sky, obstacles, displays };
 }

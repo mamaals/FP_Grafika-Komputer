@@ -16,7 +16,7 @@ function start() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.13;
 
-  const { scene, obstacles, displays } = createWorld();
+  const { scene, sky, obstacles, displays } = createWorld();
   const camera = new T.PerspectiveCamera(51, 1, 0.08, 125);
   const ray = new T.Raycaster();
   const pointer = new T.Vector2();
@@ -200,6 +200,7 @@ function start() {
     const avatarMoved = player.mode === 'third' && (cameraMoved || player.walkBlend > 0);
     if (needsRender || cameraMoved || avatarMoved) {
       renderer.shadowMap.needsUpdate ||= avatarMoved;
+      sky.position.copy(camera.position);
       renderer.render(scene, camera);
       lastPosition.copy(camera.position);
       lastOrientation.copy(camera.quaternion);

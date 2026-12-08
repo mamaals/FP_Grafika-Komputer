@@ -46,6 +46,7 @@ export function buildSky(scene) {
   });
   const sky = mesh(scene, new T.SphereGeometry(103, 40, 22), material, 0, 0, 0, false);
   sky.renderOrder = -100;
+  return sky;
 }
 
 function ground(root, mat, width, depth, x, y, z) {
