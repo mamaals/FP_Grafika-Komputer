@@ -45,10 +45,10 @@ function start() {
 
   function syncHudKeys() {
     const keys = player.keys;
-    keyCaps.KeyW?.classList.toggle('pressed', keys.has('KeyW') || keys.has('ArrowUp'));
-    keyCaps.KeyA?.classList.toggle('pressed', keys.has('KeyA') || keys.has('ArrowLeft'));
-    keyCaps.KeyS?.classList.toggle('pressed', keys.has('KeyS') || keys.has('ArrowDown'));
-    keyCaps.KeyD?.classList.toggle('pressed', keys.has('KeyD') || keys.has('ArrowRight'));
+    keyCaps.KeyW?.classList.toggle('pressed', keys.has('KeyW'));
+    keyCaps.KeyA?.classList.toggle('pressed', keys.has('KeyA'));
+    keyCaps.KeyS?.classList.toggle('pressed', keys.has('KeyS'));
+    keyCaps.KeyD?.classList.toggle('pressed', keys.has('KeyD'));
     keyCaps.Shift?.classList.toggle('pressed', keys.has('ShiftLeft') || keys.has('ShiftRight'));
   }
 

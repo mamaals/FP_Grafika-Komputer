@@ -16,6 +16,7 @@ Buka URL yang tampil di terminal. Untuk menguji build produksi, jalankan `npm ru
 | Kontrol | Fungsi |
 | --- | --- |
 | WASD atau tombol panah layar sentuh | Jalan |
+| Panah ↑ ↓ ← → di keyboard | Lihat ke atas, bawah, kiri, dan kanan |
 | Klik lalu geser | Lihat sekeliling |
 | Shift | Bergerak lebih cepat |
 | V | Ganti first person dan third person |

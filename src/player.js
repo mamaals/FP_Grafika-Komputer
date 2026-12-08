@@ -1,48 +1,13 @@
 import * as T from 'three';
+import { createAvatar } from './avatar.js';
 import { START } from './config.js';
-import { box, mesh, standard } from './world/geometry.js';
 
 const eye = 1.69;
 const radius = 0.32;
+const keyboardLookSpeed = 1.75;
+const pitchLimit = 1.18;
 const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 const limit = T.MathUtils.clamp;
-
-function part(parent, material, x, y, z, sx, sy, sz) {
-  const item = mesh(parent, new T.SphereGeometry(1, 18, 12), material, x, y, z);
-  item.scale.set(sx, sy, sz);
-  return item;
-}
-
-function createAvatar() {
-  const root = new T.Group();
-  const jacket = standard('#263f4c', { roughness: 0.89 });
-  const cloth = standard('#58727a', { roughness: 0.88 });
-  const trousers = standard('#646252', { roughness: 0.95 });
-  const shoe = standard('#2c3031', { roughness: 0.88 });
-  const skin = standard('#b67c60', { roughness: 0.85 });
-  part(root, jacket, 0, 1.16, 0, 0.243, 0.336, 0.133);
-  part(root, trousers, 0, 0.9, 0, 0.198, 0.14, 0.12);
-  part(root, skin, 0, 1.58, -0.013, 0.103, 0.132, 0.105);
-  part(root, shoe, 0, 1.665, -0.005, 0.113, 0.07, 0.108);
-  part(root, shoe, 0, 1.632, -0.09, 0.104, 0.023, 0.091);
-  box(root, cloth, 0, 1.26, 0.129, 0.285, 0.28, 0.062);
-  const limbs = [];
-  for (const side of [-1, 1]) {
-    const arm = new T.Group();
-    arm.position.set(side * 0.215, 1.37, 0);
-    arm.rotation.z = side * 0.12;
-    root.add(arm);
-    part(arm, jacket, 0, -0.16, 0, 0.075, 0.237, 0.077);
-    part(arm, skin, 0, -0.398, 0, 0.051, 0.076, 0.045);
-    const leg = new T.Group();
-    leg.position.set(side * 0.104, 0.86, 0);
-    root.add(leg);
-    part(leg, trousers, 0, -0.36, 0, 0.09, 0.42, 0.095);
-    part(leg, shoe, 0, -0.813, -0.044, 0.094, 0.061, 0.148);
-    limbs.push({ side, arm, leg });
-  }
-  return { root, limbs };
-}
 
 export class Player {
   constructor(scene, canvas, camera, obstacles, onClick) {
@@ -85,7 +50,7 @@ export class Player {
       this.pointer.y = event.clientY;
       this.pointer.travel += Math.hypot(dx, dy);
       this.yaw -= dx * 0.0042;
-      this.pitch = limit(this.pitch - dy * 0.0042, -1.18, 1.18);
+      this.pitch = limit(this.pitch - dy * 0.0042, -pitchLimit, pitchLimit);
       if (this.pointer.travel > 5) {
         this.glide = null;
         this.canvas.classList.add('dragging');
@@ -182,10 +147,13 @@ export class Player {
   }
 
   move(dt) {
-    const forward = Number(this.keys.has('KeyW') || this.keys.has('ArrowUp')) - Number(this.keys.has('KeyS') || this.keys.has('ArrowDown'));
+    const forward = Number(this.keys.has('KeyW')) - Number(this.keys.has('KeyS'));
     const side = Number(this.keys.has('KeyD')) - Number(this.keys.has('KeyA'));
     const turn = Number(this.keys.has('ArrowLeft')) - Number(this.keys.has('ArrowRight'));
-    this.yaw += turn * dt * 1.75;
+    const lookVertical = Number(this.keys.has('ArrowUp')) - Number(this.keys.has('ArrowDown'));
+    const lookStep = dt * keyboardLookSpeed;
+    this.yaw += turn * lookStep;
+    this.pitch = limit(this.pitch + lookVertical * lookStep, -pitchLimit, pitchLimit);
     const speed = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 5.8 : 3.25;
     this.direction.set(side, 0, -forward).normalize().multiplyScalar(speed).applyAxisAngle(T.Object3D.DEFAULT_UP, this.yaw);
     this.velocity.lerp(this.direction, 1 - Math.exp(-dt * 13));
