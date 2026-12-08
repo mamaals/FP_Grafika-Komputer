@@ -11,7 +11,7 @@ export class ProductPreview {
     this.renderer.toneMappingExposure = 1.18;
     container.append(this.renderer.domElement);
     this.scene = new T.Scene();
-    this.scene.background = new T.Color('#273b46');
+    this.scene.background = new T.Color('#dce4e6');
     this.camera = new T.PerspectiveCamera(36, 1, 0.05, 20);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;

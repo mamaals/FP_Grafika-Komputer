@@ -40,25 +40,25 @@ export function storefrontTexture() {
     ctx.fillStyle = '#eaf0eb';
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(303, 0);
-    ctx.lineTo(259, h);
+    ctx.lineTo(414, 0);
+    ctx.lineTo(370, h);
     ctx.lineTo(0, h);
     ctx.fill();
-    paintCamera(ctx, 72, 30, 150, '#143555');
+    paintCamera(ctx, 155, 30, 150, '#143555');
     ctx.fillStyle = '#143555';
     ctx.font = 'bold 31px Arial';
-    ctx.fillText('PRO-VISION', 48, 225);
+    ctx.fillText('PRO-VISION', 145, 225, 205);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 130px Arial';
-    ctx.fillText('PRO-VISION CCTV', 325, 164);
+    ctx.font = '900 116px Arial';
+    ctx.fillText('PRO-VISION CCTV', 440, 164, 1000);
     ctx.fillStyle = '#d9eaf1';
     ctx.font = '46px Arial';
-    ctx.fillText('Solusi Keamanan Terpercaya & Berkualitas', 333, 244);
+    ctx.fillText('Solusi Keamanan Terpercaya & Berkualitas', 440, 244, 1000);
     ctx.fillStyle = '#8ed8ec';
     ctx.font = 'bold 32px Arial';
-    ctx.fillText('IP & ANALOG', 1588, 151);
-    ctx.fillText('INSTALASI CCTV', 1588, 204);
-    ctx.fillRect(294, 293, 1754, 8);
+    ctx.fillText('IP & ANALOG', 1510, 151, 360);
+    ctx.fillText('INSTALASI CCTV', 1510, 204, 360);
+    ctx.fillRect(405, 293, 1465, 8);
   });
 }
 
