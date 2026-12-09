@@ -35,29 +35,11 @@ function start() {
   const lastPosition = new T.Vector3();
   const lastOrientation = new T.Quaternion();
 
-  const keyCaps = {
-    KeyW: document.querySelector('[data-key="KeyW"]'),
-    KeyA: document.querySelector('[data-key="KeyA"]'),
-    KeyS: document.querySelector('[data-key="KeyS"]'),
-    KeyD: document.querySelector('[data-key="KeyD"]'),
-    Shift: document.querySelector('[data-key="Shift"]'),
-  };
-
-  function syncHudKeys() {
-    const keys = player.keys;
-    keyCaps.KeyW?.classList.toggle('pressed', keys.has('KeyW'));
-    keyCaps.KeyA?.classList.toggle('pressed', keys.has('KeyA'));
-    keyCaps.KeyS?.classList.toggle('pressed', keys.has('KeyS'));
-    keyCaps.KeyD?.classList.toggle('pressed', keys.has('KeyD'));
-    keyCaps.Shift?.classList.toggle('pressed', keys.has('ShiftLeft') || keys.has('ShiftRight'));
-  }
-
   const ui = createUI({
     hasDisplay: (product) => displayById.has(product.id),
     onPause: (pause) => {
       paused = pause;
       player.setPaused(pause);
-      syncHudKeys();
     },
     onLocate: (product) => {
       const display = displayById.get(product.id);
@@ -147,7 +129,6 @@ function start() {
     if (paused || event.altKey || event.ctrlKey || event.metaKey) return;
     if (player.input(event.code, true)) {
       event.preventDefault();
-      syncHudKeys();
       if (event.code !== 'ShiftLeft' && event.code !== 'ShiftRight') beginVisit();
     }
     if (event.repeat) return;
@@ -155,26 +136,17 @@ function start() {
     if (event.code === 'KeyC') ui.showCatalog();
     if (event.code === 'KeyE' && target) ui.showProduct(target);
   });
-  window.addEventListener('keyup', (event) => {
-    if (player.input(event.code, false)) syncHudKeys();
-  });
-  window.addEventListener('blur', () => {
-    player.setPaused(paused);
-    syncHudKeys();
-  });
+  window.addEventListener('keyup', (event) => player.input(event.code, false));
+  window.addEventListener('blur', () => player.setPaused(paused));
 
   for (const button of document.querySelectorAll('[data-move]')) {
     button.addEventListener('pointerdown', (event) => {
       button.setPointerCapture(event.pointerId);
       player.input(button.dataset.move, true);
-      syncHudKeys();
       beginVisit();
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      button.addEventListener(type, () => {
-        player.input(button.dataset.move, false);
-        syncHudKeys();
-      });
+      button.addEventListener(type, () => player.input(button.dataset.move, false));
     }
   }
 

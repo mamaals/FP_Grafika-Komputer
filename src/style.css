@@ -258,15 +258,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   background: var(--hud-surface);
   color: var(--hud-ink);
   font: 600 0.72rem/1 var(--font-mono);
-  transition: background-color 90ms ease, border-color 90ms ease, color 90ms ease, transform 90ms ease;
-}
-
-.showroom-app kbd.pressed {
-  background: var(--hud-signal);
-  border-color: var(--hud-signal);
-  border-bottom-width: 1px;
-  color: var(--hud-bg);
-  transform: translateY(1px);
 }
 
 #help-view kbd {
@@ -518,28 +509,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-}
-
-.walk-guide {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-left: 14px;
-  border-left: 1px solid var(--hud-rule);
-  color: var(--hud-muted);
-  white-space: nowrap;
-}
-
-.walk-keys,
-.walk-sprint {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.walk-guide span + span {
-  border-left: 1px solid var(--hud-rule);
-  padding-left: 14px;
 }
 
 .touch-guide,
@@ -1287,10 +1256,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 #simulation .primary:hover { background: #ffe3a6; }
 
 /* Responsive states: compact desktop, tablet, phone, coarse pointer, short landscape */
-@media (max-width: 1120px) {
-  .walk-guide span:last-child { display: none; }
-}
-
 @media (max-width: 960px) {
   .catalog-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr) minmax(0, 0.7fr); }
   .placement-field { grid-column: 1 / -1; }
@@ -1321,7 +1286,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     min-height: 36px;
     padding: 4px 12px;
   }
-  .walk-guide { display: none; }
   .stage-actions {
     bottom: calc(var(--hud-inset) + 46px);
   }
@@ -1357,7 +1321,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
 @media (pointer: coarse) {
-  .mode kbd, .catalog-button kbd, .inspect kbd, .walk-guide { display: none; }
+  .mode kbd, .catalog-button kbd, .inspect kbd { display: none; }
   .touch-guide { display: inline; color: var(--hud-muted); font-size: 0.76rem; padding-left: 10px; border-left: 1px solid var(--hud-rule); }
   .showroom-bar {
     right: auto;
