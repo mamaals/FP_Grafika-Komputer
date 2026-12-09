@@ -138,6 +138,7 @@ function start() {
 
   inspect.addEventListener('click', () => { if (target) ui.showProduct(target); });
   byId('enter').addEventListener('click', goInside);
+  byId('welcome-catalog').addEventListener('click', () => ui.showCatalog());
   byId('return').addEventListener('click', goOutside);
   byId('first').addEventListener('click', () => setMode('first'));
   byId('third').addEventListener('click', () => setMode('third'));

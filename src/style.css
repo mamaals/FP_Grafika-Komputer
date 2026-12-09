@@ -94,37 +94,49 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   outline-offset: 2px;
 }
 
-/* Main application shell */
+/* Main application shell: full-viewport 3D with floating edge HUD */
 .showroom-app {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  position: relative;
+  width: 100%;
   height: 100dvh;
-  --nav-inset: clamp(16px, 2.8vw, 36px);
-  --stage-inset: clamp(14px, 2.6vw, 32px);
+  overflow: hidden;
+  --hud-inset: clamp(12px, 2vw, 24px);
+  --stage-inset: var(--hud-inset);
 }
 
-/* Top navigation bar (dark HUD) */
+/* Floating top navigation HUD */
 .topbar {
+  position: absolute;
+  top: var(--hud-inset);
+  right: var(--hud-inset);
+  left: var(--hud-inset);
+  z-index: 4;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 20px;
-  min-height: 60px;
-  padding: 8px var(--nav-inset);
-  background: var(--hud-bg);
-  border-bottom: 1px solid var(--hud-rule);
+  gap: 12px;
+  pointer-events: none;
 }
 
 .brand {
-  display: flex;
+  justify-self: start;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-height: 46px;
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--hud-rule-strong);
+  border-radius: 3px;
+  background: #101a22eb;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px #060d1247;
   white-space: nowrap;
+  pointer-events: auto;
 }
 
 .brand strong {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.08rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -135,7 +147,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   margin-left: 2px;
   color: var(--hud-muted);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 500;
   letter-spacing: 0.04em;
 }
@@ -153,13 +165,18 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 /* Segmented camera-mode switcher */
 .mode {
+  justify-self: center;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 3px;
-  background: var(--hud-surface);
-  border: 1px solid var(--hud-rule);
+  min-height: 46px;
+  padding: 4px;
+  background: #101a22eb;
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--hud-rule-strong);
   border-radius: 3px;
+  box-shadow: 0 8px 24px #060d1247;
+  pointer-events: auto;
 }
 
 .mode button {
@@ -212,10 +229,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 /* Top bar actions */
 .top-actions {
-  display: flex;
+  justify-self: end;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  pointer-events: auto;
 }
 
 .showroom-app kbd {
@@ -258,6 +277,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .help-button,
 .catalog-button,
 .showroom-app .primary,
+.secondary-hud,
 .return-button,
 #detail-view .primary,
 .locate-button {
@@ -278,10 +298,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
 .help-button {
-  padding-inline: 12px;
+  min-height: 46px;
+  padding-inline: 13px;
   border-color: var(--hud-rule-strong);
-  background: var(--hud-surface);
+  background: #101a22eb;
+  backdrop-filter: blur(8px);
   color: var(--hud-ink);
+  box-shadow: 0 8px 24px #060d1247;
 }
 
 .help-button:hover {
@@ -294,8 +317,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
 .catalog-button {
+  min-height: 46px;
   background: var(--paper);
   color: var(--hud-bg);
+  box-shadow: 0 8px 24px #060d1247;
 }
 
 .catalog-button:hover {
@@ -329,10 +354,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   background: #0d1821;
 }
 
-/* 3D viewport stage */
+/* Full-viewport 3D stage */
 .showroom-stage {
-  position: relative;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 
@@ -351,23 +376,45 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 /* Entry placard & outside return button */
 .stage-actions {
   position: absolute;
-  bottom: var(--stage-inset);
-  left: var(--stage-inset);
-  max-width: calc(100% - 2 * var(--stage-inset));
+  bottom: var(--hud-inset);
+  left: var(--hud-inset);
+  z-index: 3;
+  max-width: calc(100% - 2 * var(--hud-inset));
   pointer-events: none;
 }
 
 .stage-actions button { pointer-events: auto; }
 
 .welcome {
-  width: min(100%, 352px);
-  padding: clamp(18px, 2.2vw, 26px);
+  width: min(100%, 368px);
+  padding: clamp(18px, 2.2vw, 24px);
   border: 1px solid var(--hud-rule-strong);
-  border-radius: 2px;
-  background: var(--hud-bg);
+  border-radius: 3px;
+  background: #101a22f2;
   color: var(--hud-ink);
   box-shadow: 0 16px 36px #060d1259;
   pointer-events: auto;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.secondary-hud {
+  border-color: var(--hud-rule-strong);
+  background: var(--hud-surface);
+  color: var(--hud-ink);
+}
+
+.secondary-hud:hover {
+  background: var(--hud-control);
+  border-color: var(--hud-muted);
+}
+
+.secondary-hud:active {
+  background: var(--hud-control-hover);
 }
 
 .welcome h1,
@@ -423,17 +470,24 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   background: var(--hud-control-hover);
 }
 
-/* Bottom telemetry bar (dark HUD) */
+/* Floating bottom telemetry bar (dark HUD) */
 .showroom-bar {
-  display: flex;
+  position: absolute;
+  right: var(--hud-inset);
+  bottom: var(--hud-inset);
+  z-index: 3;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   min-height: 44px;
-  padding: 6px var(--nav-inset);
-  background: var(--hud-bg);
-  border-top: 1px solid var(--hud-rule);
-  font-size: 0.8125rem;
+  padding: 6px 14px;
+  border: 1px solid var(--hud-rule-strong);
+  border-radius: 3px;
+  background: #101a22eb;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px #060d1247;
+  font-size: 0.8rem;
+  pointer-events: none;
 }
 
 .location-wrap {
@@ -441,6 +495,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   align-items: center;
   gap: 7px;
   color: var(--hud-ink);
+  white-space: nowrap;
 }
 
 .location-wrap .icon {
@@ -449,7 +504,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .location {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -457,8 +512,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .walk-guide {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  padding-left: 14px;
+  border-left: 1px solid var(--hud-rule);
   color: var(--hud-muted);
+  white-space: nowrap;
 }
 
 .walk-keys,
@@ -1151,7 +1209,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 #simulation .primary:hover { background: #ffe3a6; }
 
-/* Responsive states: tablet, phone, compact, coarse pointer, short landscape */
+/* Responsive states: compact desktop, tablet, phone, coarse pointer, short landscape */
+@media (max-width: 1120px) {
+  .walk-guide span:last-child { display: none; }
+}
+
 @media (max-width: 960px) {
   .catalog-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); }
   .placement-field { grid-column: 1 / -1; }
@@ -1159,21 +1221,15 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .detail-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 780px) {
   .topbar {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
-    min-height: 0;
-    padding-block: 8px;
   }
-  .brand strong { font-size: 1rem; }
-  .brand-mark { width: 26px; height: 26px; }
-  .top-actions { gap: 6px; }
-  .help-button, .catalog-button { padding-inline: 10px; font-size: 0.8125rem; }
-  .catalog-button kbd { display: none; }
   .mode {
     grid-column: 1 / -1;
     grid-row: 2;
+    justify-self: stretch;
     width: 100%;
   }
   .mode button {
@@ -1182,8 +1238,26 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     padding-inline: 10px;
   }
   .mode kbd { display: none; }
-  .walk-guide span + span { display: none; }
-  .welcome { width: min(100%, 310px); }
+  .showroom-bar {
+    right: auto;
+    left: var(--hud-inset);
+    min-height: 36px;
+    padding: 4px 12px;
+  }
+  .walk-guide { display: none; }
+  .stage-actions {
+    bottom: calc(var(--hud-inset) + 46px);
+  }
+}
+
+@media (max-width: 640px) {
+  .brand { min-height: 44px; padding: 5px 10px 5px 6px; }
+  .brand strong { font-size: 0.98rem; }
+  .brand-mark { width: 26px; height: 26px; }
+  .top-actions { gap: 6px; }
+  .help-button, .catalog-button { min-height: 44px; padding-inline: 10px; font-size: 0.8125rem; }
+  .catalog-button kbd { display: none; }
+  .welcome { width: min(100%, 316px); }
   .welcome p { margin-block: 8px 14px; }
   #panel:not(.simulating) { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
   #panel:not(.simulating) .panel-header { padding-block: 12px; }
@@ -1205,12 +1279,22 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 @media (pointer: coarse) {
   .mode kbd, .catalog-button kbd, .inspect kbd, .walk-guide { display: none; }
-  .touch-guide { display: inline; color: var(--hud-muted); font-size: 0.78rem; }
+  .touch-guide { display: inline; color: var(--hud-muted); font-size: 0.76rem; padding-left: 10px; border-left: 1px solid var(--hud-rule); }
+  .showroom-bar {
+    right: auto;
+    left: var(--hud-inset);
+    min-height: 36px;
+    padding: 4px 12px;
+  }
+  .stage-actions {
+    bottom: calc(var(--hud-inset) + 46px);
+  }
 
   .touch-pad {
     position: absolute;
-    right: var(--stage-inset);
-    bottom: var(--stage-inset);
+    right: var(--hud-inset);
+    bottom: var(--hud-inset);
+    z-index: 3;
     display: grid;
     grid-template-columns: repeat(3, 44px);
     gap: 6px;
@@ -1222,30 +1306,30 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     place-items: center;
     height: 44px;
     padding: 0;
-    border: 1px solid #596f7d;
+    border: 1px solid var(--hud-rule-strong);
     border-radius: 2px;
-    background: var(--navy);
-    color: var(--surface);
+    background: #101a22eb;
+    color: var(--hud-ink);
     touch-action: none;
     user-select: none;
     pointer-events: auto;
     box-shadow: 0 4px 12px #09141d38;
   }
 
-  .touch-pad button:active { background: var(--navy-hover); border-color: var(--surface); }
+  .touch-pad button:active { background: var(--hud-control-hover); border-color: var(--hud-ink); }
   .touch-pad button:first-child { grid-column: 2; }
   .touch-pad button:nth-child(2) { grid-column: 1; }
   .applied-filters button { min-height: 44px; }
 }
 
 @media (pointer: coarse) and (max-width: 550px) {
-  .stage-actions:has(.welcome:not([hidden])) { bottom: calc(var(--stage-inset) + 106px); }
+  .stage-actions:has(.welcome:not([hidden])) { bottom: calc(var(--hud-inset) + 112px); }
 }
 
 @media (max-height: 490px) and (orientation: landscape) {
-  .showroom-app { --stage-inset: 12px; }
+  .showroom-app { --hud-inset: 10px; }
   .welcome { padding: 12px 16px; }
-  .welcome h1 { font-size: 1.55rem; }
+  .welcome h1 { font-size: 1.5rem; }
   .welcome p { margin-block: 4px 10px; }
 }
 
@@ -1255,6 +1339,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .help-button,
   .catalog-button,
   .showroom-app .primary,
+  .secondary-hud,
   .return-button,
   #detail-view .primary,
   .locate-button,
