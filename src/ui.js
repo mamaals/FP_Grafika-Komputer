@@ -1,5 +1,6 @@
 import { CATEGORY_ORDER, PRODUCTS } from './products.js';
 import { ProductPreview } from './preview.js';
+import { hasCameraModel } from './world/cameras.js';
 import { cameras } from './simulation/cameras.ts';
 import { mountCctvDemo } from './simulation/ui.ts';
 import './simulation/style.css';
@@ -33,6 +34,9 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   const detailImage = byId('detail-image');
   const previewContainer = byId('preview');
   const previewCaption = byId('preview-caption');
+  const stageMode = byId('stage-mode');
+  const stage3d = byId('stage-3d');
+  const stagePhoto = byId('stage-photo');
   const locate = byId('locate');
   const simulate = byId('simulate');
   const simulation = byId('simulation');
@@ -105,6 +109,30 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     }
   }
 
+  function setStageMode(mode) {
+    const show3d = mode === '3d';
+    stage3d.setAttribute('aria-pressed', String(show3d));
+    stagePhoto.setAttribute('aria-pressed', String(!show3d));
+    detailImage.hidden = show3d;
+    previewContainer.hidden = !show3d;
+    previewCaption.hidden = !show3d;
+    if (show3d && selection && hasCameraModel(selection)) {
+      try {
+        preview ??= new ProductPreview(previewContainer);
+        preview.show(selection);
+      } catch (error) {
+        console.error(error);
+        preview?.hide();
+        stageMode.hidden = true;
+        previewContainer.hidden = true;
+        previewCaption.hidden = true;
+        detailImage.hidden = false;
+      }
+    } else {
+      preview?.hide();
+    }
+  }
+
   function showProduct(product) {
     selection = product;
     byId('detail-brand').textContent = product.brand + ' / ' + product.category;
@@ -127,29 +155,14 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
       row.append(element('dt', key), element('dd', value));
       return row;
     }));
-    const hasModel = hasDisplay(product);
+    const hasModel = hasCameraModel(product);
     simulate.hidden = !camerasById.has(product.id);
-    locate.hidden = !hasModel;
+    locate.hidden = !hasDisplay(product);
     detailImage.src = productPhoto(product);
     detailImage.alt = product.brand + ' ' + product.name;
-    detailImage.hidden = hasModel;
-    previewContainer.hidden = !hasModel;
-    previewCaption.hidden = !hasModel;
+    stageMode.hidden = !hasModel;
     setView('detail', 'Detail kamera');
-    if (hasModel) {
-      try {
-        preview ??= new ProductPreview(previewContainer);
-        preview.show(product);
-      } catch (error) {
-        console.error(error);
-        preview?.hide();
-        previewContainer.hidden = true;
-        previewCaption.hidden = true;
-        detailImage.hidden = false;
-      }
-    } else {
-      preview?.hide();
-    }
+    setStageMode(hasModel ? '3d' : 'photo');
     byId('back').focus();
   }
 
@@ -226,6 +239,8 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   byId('help').addEventListener('click', () => setView('help', 'Panduan kontrol'));
   byId('close').addEventListener('click', () => panel.close());
   byId('back').addEventListener('click', () => showCatalog(true));
+  stage3d.addEventListener('click', () => setStageMode('3d'));
+  stagePhoto.addEventListener('click', () => setStageMode('photo'));
   simulate.addEventListener('click', () => {
     const camera = camerasById.get(selection.id);
     setView('simulation', 'Simulasi: ' + camera.name);
