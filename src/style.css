@@ -126,7 +126,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   min-height: 46px;
   padding: 6px 14px 6px 8px;
   border: 1px solid var(--hud-rule-strong);
-  border-radius: 3px;
+  border-radius: 4px;
   background: #101a22eb;
   backdrop-filter: blur(8px);
   box-shadow: 0 8px 24px #060d1247;
@@ -135,6 +135,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
 .brand strong {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-display);
   font-size: 1.08rem;
   font-weight: 700;
@@ -143,13 +145,20 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   color: var(--hud-ink);
 }
 
-.brand strong span {
-  margin-left: 2px;
+.brand-sep {
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  margin-inline: 8px;
+  background: var(--hud-rule-strong);
+}
+
+.brand strong span:last-child {
   color: var(--hud-muted);
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .brand-mark {
@@ -174,7 +183,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   background: #101a22eb;
   backdrop-filter: blur(8px);
   border: 1px solid var(--hud-rule-strong);
-  border-radius: 3px;
+  border-radius: 4px;
   box-shadow: 0 8px 24px #060d1247;
   pointer-events: auto;
 }
@@ -301,6 +310,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   min-height: 46px;
   padding-inline: 13px;
   border-color: var(--hud-rule-strong);
+  border-radius: 4px;
   background: #101a22eb;
   backdrop-filter: blur(8px);
   color: var(--hud-ink);
@@ -318,6 +328,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .catalog-button {
   min-height: 46px;
+  border-radius: 4px;
   background: var(--paper);
   color: var(--hud-bg);
   box-shadow: 0 8px 24px #060d1247;
@@ -386,13 +397,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .stage-actions button { pointer-events: auto; }
 
 .welcome {
-  width: min(100%, 368px);
-  padding: clamp(18px, 2.2vw, 24px);
+  width: min(100%, 380px);
+  padding: clamp(20px, 2.4vw, 26px);
   border: 1px solid var(--hud-rule-strong);
-  border-radius: 3px;
+  border-radius: 4px;
   background: #101a22f2;
   color: var(--hud-ink);
-  box-shadow: 0 16px 36px #060d1259;
+  box-shadow: 0 18px 40px #060d1261;
   pointer-events: auto;
 }
 
@@ -722,12 +733,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 /* Catalog toolbar */
 .catalog-controls {
   display: grid;
-  grid-template-columns: minmax(190px, 1.15fr) minmax(150px, 0.55fr) auto;
+  grid-template-columns: minmax(190px, 1.15fr) minmax(135px, 0.55fr) minmax(150px, 0.6fr) auto;
   align-items: end;
-  gap: 14px;
+  gap: 12px;
   padding: 14px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--surface);
 }
 
@@ -898,18 +909,21 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   min-width: 0;
   padding: 0;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--surface);
   text-align: left;
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
 .product-option:hover {
   border-color: var(--navy);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #13222e16;
 }
 
 .product-option:active {
   background: var(--control);
+  transform: translateY(0);
 }
 
 .product-option:hover .product-title {
@@ -919,7 +933,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .product-media {
   position: relative;
   width: 100%;
+  overflow: hidden;
   border-bottom: 1px solid var(--rule);
+  border-radius: 2px 2px 0 0;
   background: #ffffff;
 }
 
@@ -930,6 +946,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   aspect-ratio: 6 / 4;
   object-fit: contain;
   padding: 14px;
+  transition: transform 180ms ease;
+}
+
+.product-option:hover .product-image {
+  transform: scale(1.03);
 }
 
 .product-mp {
@@ -951,9 +972,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
-  padding: 12px 14px 14px;
+  padding: 12px 14px 13px;
   overflow-wrap: anywhere;
 }
 
@@ -971,10 +992,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
 .product-in-store {
-  color: var(--text-muted);
+  color: var(--signal);
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -987,20 +1008,29 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   transition: color 140ms ease;
 }
 
+.product-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--control);
+}
+
 .product-option small {
   display: block;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
 .product-price {
-  margin-top: auto;
-  padding-top: 8px;
   color: var(--signal);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .empty-catalog {
@@ -1034,8 +1064,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   text-underline-offset: 4px;
 }
 
-.back-button { margin-bottom: 10px; }
-#detail-view { padding-top: 10px; }
+.back-button { margin-bottom: 12px; }
+#detail-view { padding-top: 12px; }
 
 .detail-layout {
   display: grid;
@@ -1045,11 +1075,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
 .product-stage {
-  position: relative;
+  position: sticky;
+  top: 86px;
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--rule-strong);
-  border-radius: 2px;
+  border-radius: 3px;
   background: #ffffff;
 }
 
@@ -1166,12 +1197,16 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .product-copy dl div,
 #help-view dl div {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 3fr);
   gap: 12px;
-  padding: 10px 0;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--rule);
   font-size: 0.875rem;
   line-height: 1.45;
+}
+
+.product-copy dl div:nth-child(even) {
+  background: #eae5d970;
 }
 
 .product-copy dt {
@@ -1251,7 +1286,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
 @media (max-width: 960px) {
-  .catalog-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); }
+  .catalog-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr) minmax(0, 0.7fr); }
   .placement-field { grid-column: 1 / -1; }
   .product-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .detail-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -1305,7 +1340,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .product-title { font-size: 0.94rem; }
   .product-make, .product-option small { font-size: 0.74rem; }
   .product-in-store { display: none; }
+  .product-foot { flex-direction: column; align-items: flex-start; gap: 3px; }
   .detail-layout { grid-template-columns: 1fr; }
+  .product-stage { position: relative; top: auto; }
 }
 
 @media (max-width: 380px) {
@@ -1387,7 +1424,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .catalog-controls :is(input, select),
   .filters button,
   .product-option,
+  .product-image,
   .product-title {
     transition: none;
+  }
+  .product-option:hover,
+  .product-option:hover .product-image {
+    transform: none;
   }
 }

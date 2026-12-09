@@ -25,6 +25,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   const filters = byId('filters');
   const search = byId('camera-search');
   const brand = byId('camera-brand');
+  const sort = byId('camera-sort');
   const appliedFilters = byId('applied-filters');
   const removeSearch = byId('remove-camera-search');
   const removeBrand = byId('remove-camera-brand');
@@ -67,13 +68,32 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     panel.scrollTop = 0;
   }
 
+  function compareCards(a, b) {
+    const mode = sort.value;
+    if (mode === 'price-asc') {
+      const pa = a.product.price ?? Infinity;
+      const pb = b.product.price ?? Infinity;
+      if (pa !== pb) return pa - pb;
+    } else if (mode === 'price-desc') {
+      const pa = a.product.price ?? -Infinity;
+      const pb = b.product.price ?? -Infinity;
+      if (pa !== pb) return pb - pa;
+    }
+    const labelA = `${a.product.brand} ${a.product.name}`;
+    const labelB = `${b.product.brand} ${b.product.name}`;
+    const diff = labelA.localeCompare(labelB, 'id');
+    return diff !== 0 ? diff : a.index - b.index;
+  }
+
   function filterProducts() {
     for (const button of filters.children) {
       button.setAttribute('aria-pressed', String(button.textContent === filter));
     }
     const terms = search.value.split(/\s+/).map(normalize).filter(Boolean);
+    const ordered = [...cards].sort(compareCards);
+    list.append(...ordered.map(({ button }) => button));
     let count = 0;
-    for (const { product, button, searchText } of cards) {
+    for (const { product, button, searchText } of ordered) {
       const matches = terms.every((term) => searchText.includes(term))
         && (!brand.value || product.brand === brand.value)
         && (filter === 'Semua' || product.category.split(' / ').includes(filter));
@@ -166,7 +186,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     byId('back').focus();
   }
 
-  const cards = PRODUCTS.map((product) => {
+  const cards = PRODUCTS.map((product, index) => {
     const button = element('button', '', 'product-option');
     button.type = 'button';
     const media = element('span', '', 'product-media');
@@ -182,12 +202,14 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     const head = element('span', '', 'product-head');
     head.append(element('span', product.brand, 'product-make'));
     if (hasDisplay(product)) head.append(element('span', 'Etalase 3D', 'product-in-store'));
+    const foot = element('span', '', 'product-foot');
+    foot.append(element('small', product.category));
+    if (product.price != null) foot.append(element('span', formatPrice(product.price), 'product-price'));
     labels.append(
       head,
       element('strong', product.name, 'product-title'),
-      element('small', product.category),
+      foot,
     );
-    if (product.price != null) labels.append(element('span', formatPrice(product.price), 'product-price'));
     button.append(media, labels);
     button.addEventListener('click', () => {
       catalogCard = button;
@@ -195,7 +217,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
       showProduct(product);
     });
     const searchText = normalize([product.brand, product.name, product.megapixels].join(' '));
-    return { product, button, searchText };
+    return { product, button, searchText, index };
   });
   list.replaceChildren(...cards.map(({ button }) => button));
   for (const name of [...new Set(PRODUCTS.map((product) => product.brand))].sort()) {
@@ -214,6 +236,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
 
   search.addEventListener('input', filterProducts);
   brand.addEventListener('change', filterProducts);
+  sort.addEventListener('change', filterProducts);
   removeSearch.addEventListener('click', () => {
     search.value = '';
     filterProducts();
