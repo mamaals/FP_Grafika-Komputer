@@ -56,7 +56,7 @@ function lightWorld(scene) {
   }
 }
 
-export function createWorld() {
+export function createWorld({ onAssetReady } = {}) {
   const scene = new T.Scene();
   const exterior = new T.Group();
   const store = new T.Group();
@@ -67,7 +67,7 @@ export function createWorld() {
   lightWorld(scene);
   const obstacles = [];
   const materials = createMaterials();
-  buildExterior(exterior, materials, obstacles);
+  buildExterior(exterior, materials, obstacles, onAssetReady);
   buildStore(store, materials, obstacles);
   const displays = buildInterior(furniture, products, materials, obstacles);
   for (const root of [exterior, store, furniture, products]) batchStatic(root);

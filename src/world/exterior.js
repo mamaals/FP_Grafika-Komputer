@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { STORE } from '../config.js';
 import { beam, box, collisionBox, cylinder, mesh, randomFrom, standard } from './geometry.js';
 
@@ -180,7 +181,59 @@ function wire(root, material, start, end, sag) {
   mesh(root, new T.TubeGeometry(new T.CatmullRomCurve3(points), 23, 0.017, 5, false), material, 0, 0, 0, false);
 }
 
-export function buildExterior(root, mat, obstacles) {
+function loadInstancedTrees(root, placements, url, species, onAssetReady) {
+  const loader = new GLTFLoader();
+  loader.load(
+    url,
+    (gltf) => {
+      gltf.scene.updateMatrixWorld(true);
+      const bounds = new T.Box3().setFromObject(gltf.scene);
+      const modelHeight = Math.max(0.001, bounds.max.y - bounds.min.y);
+      const baseY = bounds.min.y;
+      const meshes = [];
+      gltf.scene.traverse((child) => {
+        if (child.isMesh) meshes.push(child);
+      });
+
+      const dummy = new T.Object3D();
+      const instanceMatrix = new T.Matrix4();
+
+      for (const sourceMesh of meshes) {
+        const instanced = new T.InstancedMesh(sourceMesh.geometry, sourceMesh.material, placements.length);
+        instanced.castShadow = true;
+        instanced.receiveShadow = true;
+
+        placements.forEach(([x, z, height, seed], index) => {
+          const random = randomFrom(seed);
+          const scale = height / modelHeight;
+          const groundY = height < 2 ? 0.44 : 0;
+          dummy.position.set(x, groundY - baseY * scale, z);
+          dummy.rotation.set((random() - 0.5) * 0.04, random() * Math.PI * 2, (random() - 0.5) * 0.04);
+          dummy.scale.setScalar(scale);
+          dummy.updateMatrix();
+          instanceMatrix.multiplyMatrices(dummy.matrix, sourceMesh.matrixWorld);
+          instanced.setMatrixAt(index, instanceMatrix);
+        });
+
+        instanced.instanceMatrix.needsUpdate = true;
+        instanced.computeBoundingSphere();
+        root.add(instanced);
+      }
+
+      onAssetReady?.();
+    },
+    undefined,
+    (error) => {
+      console.warn('Failed to load GLB trees from', url, '- falling back to procedural trees:', error);
+      for (const [x, z, height, seed] of placements) {
+        makeTree(root, x, z, height, seed, species);
+      }
+      onAssetReady?.();
+    },
+  );
+}
+
+export function buildExterior(root, mat, obstacles, onAssetReady) {
   ground(root, mat.terrain, 180, 140, 0, -0.075, 0);
   ground(root, mat.asphalt, 144, 13.3, 0, -0.052, 16.75);
   ground(root, mat.sidewalk, 66, 2.93, 0, -0.004, 8.78);
@@ -222,14 +275,22 @@ export function buildExterior(root, mat, obstacles) {
     [21, -8.5, 9.7, 45, 'pine'], [-21, -7.0, 7.4, 571, 'shade'],
     [7.95, 6.56, 1.45, 914, 'shade'], [-7.95, 6.56, 1.45, 634, 'shade'],
   ];
-  for (const [x, z, height, seed, species] of trees) {
+  const shadeTrees = [];
+  const pineTrees = [];
+  for (const entry of trees) {
+    const [x, z, height, , species] = entry;
     if (height < 2) {
       cylinder(root, mat.concrete, x, 0.22, z, 0.39, 0.26, 0.44);
       cylinder(root, mat.soil, x, 0.45, z, 0.35, 0.35, 0.03);
     }
-    makeTree(root, x, z, height, seed, species);
+    if (species === 'pine') pineTrees.push(entry);
+    else shadeTrees.push(entry);
     collisionBox(obstacles, x, z, 0.56, 0.56, height);
   }
+
+  const baseUrl = import.meta.env?.BASE_URL || '/';
+  loadInstancedTrees(root, shadeTrees, baseUrl + 'textures/tree.glb', 'shade', onAssetReady);
+  loadInstancedTrees(root, pineTrees, baseUrl + 'textures/tree2.glb', 'pine', onAssetReady);
   grassPatch(root, -11.9, 6.26, 9.3, 2.5, 68);
   grassPatch(root, 12.8, 6.38, 10.9, 2.5, 82);
 

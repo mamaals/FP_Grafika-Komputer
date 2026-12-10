@@ -16,7 +16,13 @@ function start() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.13;
 
-  const { scene, sky, obstacles, displays, cashier } = createWorld();
+  let needsRender = true;
+  const { scene, sky, obstacles, displays, cashier } = createWorld({
+    onAssetReady: () => {
+      renderer.shadowMap.needsUpdate = true;
+      needsRender = true;
+    },
+  });
   const camera = new T.PerspectiveCamera(51, 1, 0.08, 125);
   const ray = new T.Raycaster();
   const pointer = new T.Vector2();
@@ -38,7 +44,6 @@ function start() {
   let target = null;
   let paused = false;
   let began = false;
-  let needsRender = true;
   const lastPosition = new T.Vector3();
   const lastOrientation = new T.Quaternion();
 
