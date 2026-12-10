@@ -24,12 +24,6 @@
         <strong>Pro-Vision<span class="brand-sep" aria-hidden="true"></span><span>CCTV</span></strong>
       </div>
 
-      <div class="mode" role="group" aria-label="Sudut pandang">
-        <button id="first" type="button" aria-pressed="true">First person</button>
-        <button id="third" type="button" aria-pressed="false">Third person</button>
-        <kbd aria-hidden="true" title="Tekan V untuk ganti sudut pandang">V</kbd>
-      </div>
-
       <nav class="top-actions" aria-label="Menu showroom">
         <button id="help" class="help-button" type="button" aria-haspopup="dialog" aria-controls="panel">
           <svg class="icon" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
@@ -38,6 +32,24 @@
           </svg>
           <span>Kontrol</span>
         </button>
+        <div id="settings-wrap" class="settings-wrap">
+          <button id="settings-toggle" class="settings-button" type="button" aria-label="Pengaturan" aria-expanded="false" aria-controls="settings-menu" title="Pengaturan">
+            <svg class="icon" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="2.4"></circle>
+              <path d="M14.7 11.1a1.2 1.2 0 0 0 .24 1.32l.04.04a1.45 1.45 0 1 1-2.05 2.05l-.04-.04a1.2 1.2 0 0 0-1.32-.24 1.2 1.2 0 0 0-.73 1.1v.12a1.45 1.45 0 1 1-2.9 0v-.06a1.2 1.2 0 0 0-.78-1.1 1.2 1.2 0 0 0-1.32.24l-.04.04a1.45 1.45 0 1 1-2.05-2.05l.04-.04a1.2 1.2 0 0 0 .24-1.32 1.2 1.2 0 0 0-1.1-.73h-.12a1.45 1.45 0 1 1 0-2.9h.06a1.2 1.2 0 0 0 1.1-.78 1.2 1.2 0 0 0-.24-1.32l-.04-.04a1.45 1.45 0 1 1 2.05-2.05l.04.04a1.2 1.2 0 0 0 1.32.24h.06a1.2 1.2 0 0 0 .73-1.1v-.12a1.45 1.45 0 1 1 2.9 0v.06a1.2 1.2 0 0 0 .73 1.1 1.2 1.2 0 0 0 1.32-.24l.04-.04a1.45 1.45 0 1 1 2.05 2.05l-.04.04a1.2 1.2 0 0 0-.24 1.32v.06a1.2 1.2 0 0 0 1.1.73h.12a1.45 1.45 0 1 1 0 2.9h-.06a1.2 1.2 0 0 0-1.1.73Z"></path>
+            </svg>
+          </button>
+          <div id="settings-menu" class="settings-menu" role="region" aria-label="Pengaturan sudut pandang" hidden>
+            <div class="settings-head">
+              <span>Sudut pandang</span>
+              <kbd aria-hidden="true" title="Tekan V untuk ganti sudut pandang">V</kbd>
+            </div>
+            <div class="mode" role="group" aria-label="Sudut pandang">
+              <button id="first" type="button" aria-pressed="true">First person</button>
+              <button id="third" type="button" aria-pressed="false">Third person</button>
+            </div>
+          </div>
+        </div>
         <button id="catalog" class="catalog-button" type="button" aria-haspopup="dialog" aria-controls="panel" aria-keyshortcuts="C">
           <svg class="icon" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
             <rect x="2.5" y="2.5" width="5" height="5"></rect>
@@ -106,17 +118,6 @@
 
       <p id="error" class="error" role="alert" hidden></p>
     </div>
-
-    <footer class="showroom-bar">
-      <span class="location-wrap">
-        <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
-          <circle cx="8" cy="7" r="2.25"></circle>
-          <path d="M13 7c0 3.7-5 7-5 7S3 10.7 3 7a5 5 0 0 1 10 0Z"></path>
-        </svg>
-        <span class="location" id="location">Depan toko</span>
-      </span>
-      <span class="touch-guide">Geser untuk melihat</span>
-    </footer>
   </main>
 
   <dialog id="panel" aria-labelledby="panel-title">

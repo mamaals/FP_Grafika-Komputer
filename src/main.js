@@ -32,17 +32,25 @@ function start() {
   const inspectLabel = byId('inspect-label');
   const inspectProduct = byId('inspect-product');
   const crosshair = byId('crosshair');
+  const settingsWrap = byId('settings-wrap');
+  const settingsToggle = byId('settings-toggle');
+  const settingsMenu = byId('settings-menu');
   let target = null;
   let paused = false;
   let began = false;
-  let lastLocation = '';
   let needsRender = true;
   const lastPosition = new T.Vector3();
   const lastOrientation = new T.Quaternion();
 
+  function setSettingsOpen(open) {
+    settingsMenu.hidden = !open;
+    settingsToggle.setAttribute('aria-expanded', String(open));
+  }
+
   const ui = createUI({
     hasDisplay: (product) => displayById.has(product.id),
     onPause: (pause) => {
+      if (pause) setSettingsOpen(false);
       paused = pause;
       player.setPaused(pause);
     },
@@ -154,10 +162,18 @@ function start() {
   byId('enter').addEventListener('click', goInside);
   byId('welcome-catalog').addEventListener('click', () => ui.showCatalog());
   byId('return').addEventListener('click', goOutside);
+  settingsToggle.addEventListener('click', () => setSettingsOpen(settingsMenu.hidden));
   byId('first').addEventListener('click', () => setMode('first'));
   byId('third').addEventListener('click', () => setMode('third'));
+  window.addEventListener('pointerdown', (event) => {
+    if (!settingsMenu.hidden && !settingsWrap.contains(event.target)) setSettingsOpen(false);
+  });
 
   window.addEventListener('keydown', (event) => {
+    if (event.code === 'Escape' && !settingsMenu.hidden) {
+      setSettingsOpen(false);
+      return;
+    }
     if (paused || event.altKey || event.ctrlKey || event.metaKey) return;
     if (player.input(event.code, true)) {
       event.preventDefault();
@@ -234,12 +250,6 @@ function start() {
           inspectLabel.textContent = 'Periksa kamera';
           inspectProduct.textContent = target.product.brand + ' ' + target.product.name;
         }
-      }
-      const where = insideNow ? 'Di dalam toko' : 'Depan toko';
-      if (lastLocation !== where) {
-        lastLocation = where;
-        needsRender = true;
-        byId('location').textContent = where;
       }
       const cashierIconVisible = insideNow && player.focusPoint.distanceToSquared(cashier.center) < 12 ** 2;
       if (cashier.icon.visible !== cashierIconVisible) needsRender = true;
