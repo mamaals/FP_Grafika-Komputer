@@ -16,15 +16,20 @@ function start() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.13;
 
-  const { scene, sky, obstacles, displays } = createWorld();
+  const { scene, sky, obstacles, displays, cashier } = createWorld();
   const camera = new T.PerspectiveCamera(51, 1, 0.08, 125);
   const ray = new T.Raycaster();
   const pointer = new T.Vector2();
   const forward = new T.Vector3();
   const direction = new T.Vector3();
-  const hitMeshes = displays.flatMap(({ target, icon }) => [target, icon]);
+  const hitMeshes = [
+    ...displays.flatMap(({ target, icon }) => [target, icon]),
+    cashier.target,
+    cashier.icon,
+  ];
   const displayById = new Map(displays.map((display) => [display.product.id, display]));
   const inspect = byId('inspect');
+  const inspectLabel = byId('inspect-label');
   const inspectProduct = byId('inspect-product');
   const crosshair = byId('crosshair');
   let target = null;
@@ -52,8 +57,8 @@ function start() {
 
   const player = new Player(scene, canvas, camera, obstacles, (x, y) => {
     const bounds = canvas.getBoundingClientRect();
-    const directHit = hitProduct((x - bounds.left) / bounds.width * 2 - 1, 1 - (y - bounds.top) / bounds.height * 2);
-    if (directHit) ui.showProduct(directHit);
+    const directHit = hitInteractable((x - bounds.left) / bounds.width * 2 - 1, 1 - (y - bounds.top) / bounds.height * 2);
+    if (directHit) activateTarget(directHit);
   });
 
   function beginVisit() {
@@ -67,30 +72,57 @@ function start() {
     return display.center.distanceToSquared(player.focusPoint) <= 4.15 ** 2 && player.canSee(display.center);
   }
 
-  function hitProduct(x, y) {
+  function isCashierReachable() {
+    return cashier.center.distanceToSquared(player.focusPoint) <= 4.65 ** 2 && player.canSee(cashier.center);
+  }
+
+  function activateTarget(hit) {
+    if (hit.type === 'cashier') ui.showCashier();
+    else ui.showProduct(hit.product);
+  }
+
+  function sameTarget(a, b) {
+    if (a === b) return true;
+    if (!a || !b || a.type !== b.type) return false;
+    return a.type === 'cashier' || a.product === b.product;
+  }
+
+  function hitInteractable(x, y) {
     pointer.set(x, y);
     ray.setFromCamera(pointer, camera);
     const hits = ray.intersectObjects(hitMeshes, false);
     for (const hit of hits) {
+      if (hit.object.userData.cashier) {
+        if (isCashierReachable()) return { type: 'cashier', cashier };
+        continue;
+      }
       const { product } = hit.object.userData;
-      if (isReachable(displayById.get(product.id))) return product;
+      if (product && isReachable(displayById.get(product.id))) return { type: 'product', product };
     }
     return null;
   }
 
-  function aimProduct() {
-    const hit = hitProduct(0, 0);
+  function aimInteractable() {
+    const hit = hitInteractable(0, 0);
     if (hit) return hit;
     camera.getWorldDirection(forward);
     let bestAlignment = 0.94;
     let result = null;
+    if (isCashierReachable()) {
+      direction.copy(cashier.center).sub(camera.position).normalize();
+      const alignment = forward.dot(direction);
+      if (alignment > bestAlignment) {
+        bestAlignment = alignment;
+        result = { type: 'cashier', cashier };
+      }
+    }
     for (const display of displays) {
       if (!isReachable(display)) continue;
       direction.copy(display.center).sub(camera.position).normalize();
       const alignment = forward.dot(direction);
       if (alignment > bestAlignment) {
         bestAlignment = alignment;
-        result = display.product;
+        result = { type: 'product', product: display.product };
       }
     }
     return result;
@@ -118,7 +150,7 @@ function start() {
     byId('return').hidden = true;
   }
 
-  inspect.addEventListener('click', () => { if (target) ui.showProduct(target); });
+  inspect.addEventListener('click', () => { if (target) activateTarget(target); });
   byId('enter').addEventListener('click', goInside);
   byId('welcome-catalog').addEventListener('click', () => ui.showCatalog());
   byId('return').addEventListener('click', goOutside);
@@ -133,8 +165,14 @@ function start() {
     }
     if (event.repeat) return;
     if (event.code === 'KeyV') setMode(player.mode === 'first' ? 'third' : 'first');
-    if (event.code === 'KeyC') ui.showCatalog();
-    if (event.code === 'KeyE' && target) ui.showProduct(target);
+    if (event.code === 'KeyC') {
+      event.preventDefault();
+      ui.showCatalog();
+    }
+    if (event.code === 'KeyE' && target) {
+      event.preventDefault();
+      activateTarget(target);
+    }
   });
   window.addEventListener('keyup', (event) => player.input(event.code, false));
   window.addEventListener('blur', () => player.setPaused(paused));
@@ -176,30 +214,43 @@ function start() {
       return;
     }
     player.update(dt);
+    const { x: px, z: pz } = player.position;
+    const insideNow = Math.abs(px) < STORE.width / 2 && pz < STORE.front && pz > STORE.back;
+    if (insideNow) {
+      cashier.update(dt, player.position);
+      needsRender = true;
+    }
     if (frame++ % 3 === 0 || renderOnResume) {
-      const nextTarget = aimProduct();
-      if (target !== nextTarget) {
+      const nextTarget = aimInteractable();
+      if (!sameTarget(target, nextTarget)) {
         needsRender = true;
         target = nextTarget;
         inspect.hidden = !target;
         crosshair.classList.toggle('active', Boolean(target));
-        if (target) {
-          inspectProduct.textContent = target.brand + ' ' + target.name;
+        if (target?.type === 'cashier') {
+          inspectLabel.textContent = 'Tanya kasir';
+          inspectProduct.textContent = cashier.name + ' / ' + cashier.role;
+        } else if (target?.type === 'product') {
+          inspectLabel.textContent = 'Periksa kamera';
+          inspectProduct.textContent = target.product.brand + ' ' + target.product.name;
         }
       }
-      const { x, z } = player.position;
-      const inside = Math.abs(x) < STORE.width / 2 && z < STORE.front && z > STORE.back;
-      const where = inside ? 'Di dalam toko' : 'Depan toko';
+      const where = insideNow ? 'Di dalam toko' : 'Depan toko';
       if (lastLocation !== where) {
         lastLocation = where;
         needsRender = true;
         byId('location').textContent = where;
       }
+      const cashierIconVisible = insideNow && player.focusPoint.distanceToSquared(cashier.center) < 12 ** 2;
+      if (cashier.icon.visible !== cashierIconVisible) needsRender = true;
+      cashier.icon.visible = cashierIconVisible;
+      cashier.icon.scale.setScalar(target?.type === 'cashier' ? 0.46 : 0.36);
+
       for (const display of displays) {
-        const visible = inside && player.focusPoint.distanceToSquared(display.center) < 8.5 ** 2;
+        const visible = insideNow && player.focusPoint.distanceToSquared(display.center) < 8.5 ** 2;
         if (display.icon.visible !== visible) needsRender = true;
         display.icon.visible = visible;
-        display.icon.scale.setScalar(target === display.product ? 0.42 : 0.32);
+        display.icon.scale.setScalar(target?.type === 'product' && target.product === display.product ? 0.42 : 0.32);
       }
       renderOnResume = false;
     }

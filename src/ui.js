@@ -10,6 +10,8 @@ const formatPrice = (price) => 'Rp' + price.toLocaleString('id-ID');
 const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
 const productPhoto = (product) => import.meta.env.BASE_URL + 'camera-images/' + product.id + '.webp';
 const camerasById = new Map(cameras.map((camera) => [camera.id, camera]));
+const productsById = new Map(PRODUCTS.map((product) => [product.id, product]));
+const CHAT_API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -41,12 +43,20 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   const locate = byId('locate');
   const simulate = byId('simulate');
   const simulation = byId('simulation');
+  const chatMessages = byId('chat-messages');
+  const chatSuggestions = byId('chat-suggestions');
+  const chatForm = byId('chat-form');
+  const chatInput = byId('chat-input');
+  const chatSend = byId('chat-send');
   let filter = 'Semua';
   let selection;
   let catalogCard;
   let catalogScroll = 0;
   let preview;
   let unmountSimulation;
+  let chatInitialized = false;
+  let chatPending = false;
+  const chatHistory = [];
 
   function stopSimulation() {
     unmountSimulation?.();
@@ -57,7 +67,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     stopSimulation();
     panel.dataset.view = view;
     title.textContent = label;
-    for (const name of ['catalog', 'detail', 'help']) byId(name + '-view').hidden = name !== view;
+    for (const name of ['catalog', 'detail', 'help', 'chat']) byId(name + '-view').hidden = name !== view;
     simulation.hidden = view !== 'simulation';
     panel.classList.toggle('simulating', !simulation.hidden);
     if (view !== 'detail') preview?.hide();
@@ -291,10 +301,150 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     preview?.hide();
     onPause(false);
   });
+  function scrollChatToBottom() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function appendChatMessage(role, text, options = {}) {
+    const { recommendedIds = [], pending = false, error = false } = options;
+    const item = document.createElement('article');
+    item.className = 'chat-bubble chat-bubble-' + role + (pending ? ' is-pending' : '') + (error ? ' is-error' : '');
+
+    const author = element('span', role === 'user' ? 'Anda' : 'William', 'chat-author');
+    const body = document.createElement('p');
+    body.className = 'chat-text';
+    body.textContent = text;
+    item.append(author, body);
+
+    const validProducts = recommendedIds
+      .map((id) => productsById.get(id))
+      .filter(Boolean);
+
+    if (validProducts.length) {
+      const recs = document.createElement('div');
+      recs.className = 'chat-recs';
+      for (const product of validProducts) {
+        const card = document.createElement('div');
+        card.className = 'chat-rec-card';
+
+        const thumb = document.createElement('img');
+        thumb.src = productPhoto(product);
+        thumb.alt = product.brand + ' ' + product.name;
+        thumb.width = 64;
+        thumb.height = 54;
+        thumb.loading = 'lazy';
+
+        const info = document.createElement('div');
+        info.className = 'chat-rec-info';
+        info.append(
+          element('span', product.brand + ' / ' + product.megapixels, 'chat-rec-meta'),
+          element('strong', product.name, 'chat-rec-name'),
+          element('span', product.price != null ? formatPrice(product.price) : 'Harga belum terverifikasi', 'chat-rec-price'),
+        );
+
+        const actions = document.createElement('div');
+        actions.className = 'chat-rec-actions';
+
+        const detailBtn = element('button', 'Buka detail', 'chat-rec-detail');
+        detailBtn.type = 'button';
+        detailBtn.addEventListener('click', () => showProduct(product));
+        actions.append(detailBtn);
+
+        if (hasDisplay(product)) {
+          const locateBtn = element('button', 'Lihat di toko', 'chat-rec-locate');
+          locateBtn.type = 'button';
+          locateBtn.addEventListener('click', () => {
+            onLocate(product);
+            panel.close();
+          });
+          actions.append(locateBtn);
+        }
+
+        card.append(thumb, info, actions);
+        recs.append(card);
+      }
+      item.append(recs);
+    }
+
+    chatMessages.append(item);
+    scrollChatToBottom();
+    return item;
+  }
+
+  function showCashier() {
+    if (!chatInitialized) {
+      chatInitialized = true;
+      appendChatMessage(
+        'assistant',
+        'Halo! Saya William, staf kasir Pro-Vision CCTV. Silakan tanyakan rekomendasi kamera sesuai budget, perbedaan tipe IP/Analog, kapasitas microSD, atau lokasi etalase di showroom 3D ini.',
+      );
+    }
+    setView('chat', 'Kasir Pro-Vision');
+    chatInput.focus({ preventScroll: true });
+    scrollChatToBottom();
+  }
+
+  async function submitCashierQuestion(rawText) {
+    const question = rawText.trim();
+    if (!question || chatPending) return;
+
+    chatPending = true;
+    chatInput.value = '';
+    chatInput.disabled = true;
+    chatSend.disabled = true;
+    chatSuggestions.hidden = true;
+
+    appendChatMessage('user', question);
+    const thinkingBubble = appendChatMessage('assistant', 'William sedang memeriksa katalog...', { pending: true });
+
+    try {
+      const response = await fetch(CHAT_API_BASE + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: question,
+          history: chatHistory.slice(-4),
+        }),
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      thinkingBubble.remove();
+
+      const answer = (data.answer || '').trim() || 'Maaf, saya belum menerima jawaban yang valid dari server kasir.';
+      const recommendedIds = Array.isArray(data.recommended_product_ids) ? data.recommended_product_ids : [];
+      appendChatMessage('assistant', answer, { recommendedIds });
+      chatHistory.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
+    } catch (error) {
+      console.error(error);
+      thinkingBubble.remove();
+      appendChatMessage(
+        'assistant',
+        'Tidak dapat terhubung ke server kasir. Pastikan backend API sedang berjalan di ' + CHAT_API_BASE + '.',
+        { error: true },
+      );
+    } finally {
+      chatPending = false;
+      chatInput.disabled = false;
+      chatSend.disabled = false;
+      chatInput.focus();
+    }
+  }
+
+  chatForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitCashierQuestion(chatInput.value);
+  });
+
+  chatSuggestions.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-prompt]');
+    if (!button) return;
+    submitCashierQuestion(button.dataset.prompt);
+  });
+
   locate.addEventListener('click', () => {
     onLocate(selection);
     panel.close();
   });
 
-  return { showProduct, showCatalog, renderPreview: (dt) => preview?.update(dt) };
+  return { showProduct, showCatalog, showCashier, renderPreview: (dt) => preview?.update(dt) };
 }

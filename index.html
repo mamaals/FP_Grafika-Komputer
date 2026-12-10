@@ -64,7 +64,7 @@
       <button id="inspect" class="inspect" type="button" aria-haspopup="dialog" aria-controls="panel" aria-keyshortcuts="E" hidden>
         <kbd aria-hidden="true">E</kbd>
         <span class="inspect-copy">
-          <span class="inspect-label">Periksa kamera</span>
+          <span id="inspect-label" class="inspect-label">Periksa kamera</span>
           <strong id="inspect-product"></strong>
         </span>
         <svg class="inspect-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
@@ -239,9 +239,26 @@
         <div><dt>Klik dan geser</dt><dd>Melihat sekeliling. Di layar sentuh, geser area 3D.</dd></div>
         <div><dt><kbd>Shift</kbd></dt><dd>Berjalan lebih cepat.</dd></div>
         <div><dt><kbd>V</kbd></dt><dd>Ganti sudut pandang first person atau third person.</dd></div>
-        <div><dt><kbd>E</kbd> atau klik objek</dt><dd>Periksa kamera yang ada di dekatmu.</dd></div>
+        <div><dt><kbd>E</kbd> atau klik objek</dt><dd>Periksa kamera atau tanya kasir William di dekatmu.</dd></div>
         <div><dt><kbd>C</kbd></dt><dd>Buka katalog dari mana saja.</dd></div>
       </dl>
+    </div>
+
+    <div id="chat-view" hidden>
+      <div id="chat-suggestions" class="chat-suggestions" aria-label="Contoh pertanyaan">
+        <button type="button" data-prompt="Rekomendasi kamera outdoor di bawah 700rb">Kamera outdoor &lt; 700rb</button>
+        <button type="button" data-prompt="Apa beda kamera IP dan Analog?">Beda IP dan Analog</button>
+        <button type="button" data-prompt="Etalase EZVIZ ada di sebelah mana?">Lokasi etalase EZVIZ</button>
+        <button type="button" data-prompt="microSD 128 GB tahan berapa hari?">Estimasi microSD 128 GB</button>
+      </div>
+
+      <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+      <form id="chat-form" class="chat-form">
+        <label class="sr-only" for="chat-input">Tulis pertanyaan ke kasir William</label>
+        <input id="chat-input" type="text" placeholder="Tanya rekomendasi kamera, spesifikasi, atau lokasi etalase..." autocomplete="off" maxlength="400" required>
+        <button id="chat-send" class="primary" type="submit">Kirim</button>
+      </form>
     </div>
 
     <div id="simulation" hidden></div>

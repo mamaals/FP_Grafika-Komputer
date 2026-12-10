@@ -1,0 +1,12 @@
+zona,posisi,tipe_objek,id_produk,nama,kategori,keterangan
+Etalase Kiri (Kamera Indoor),Depan,Kamera pajangan 3D,ezviz-c6n,EZVIZ C6N,Indoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Etalase Kiri (Kamera Indoor),Tengah,Kamera pajangan 3D,imou-ranger-2-3mp,Imou Ranger 2,Indoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Etalase Kiri (Kamera Indoor),Belakang,Kamera pajangan 3D,ezviz-h6c-3mp,EZVIZ H6c Pro 2K,Indoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Etalase Kanan (Kamera Outdoor),Depan,Kamera pajangan 3D,ezviz-h8c-4mp,EZVIZ H8c 2K+,Outdoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Etalase Kanan (Kamera Outdoor),Tengah,Kamera pajangan 3D,imou-cruiser-sc-3mp,Imou Cruiser SC,Outdoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Etalase Kanan (Kamera Outdoor),Belakang,Kamera pajangan 3D,ezviz-h3c-color,EZVIZ H3C Color,Outdoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Etalase Belakang (Kamera Demo),Tengah,Kamera pajangan 3D,hilook-thc-t120-pc,HiLook THC-T120-PC,Indoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Etalase Belakang (Kamera Demo),Kiri,Kamera pajangan 3D,ezviz-h1c,EZVIZ H1C,Indoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Etalase Belakang (Kamera Demo),Kanan,Kamera pajangan 3D,hikvision-ds-2cd1121g0-i,Hikvision DS-2CD1121G0-I,Indoor,Dapat dibidik dan diperiksa dengan tombol E atau tombol Lihat di toko
+Area Kasir dan Monitor,Sudut kiri belakang,Fasilitas toko,,Meja Kasir dan Monitor CCTV,Indoor,"Dilengkapi meja kerja, kursi kasir, dan layar pantau 4 saluran (Depan, Pintu, Lorong, Kasir)"
+Halaman Depan Toko,Luar pintu masuk,Titik awal,,Tampak Depan Showroom,Outdoor,Titik spawn awal pengunjung menghadap fasad dan pintu masuk toko

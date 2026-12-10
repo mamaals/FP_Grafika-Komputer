@@ -1,0 +1,6 @@
+resolusi,kompresi,konsumsi_harian_gb,kapasitas_64gb_hari,kapasitas_128gb_hari,kapasitas_256gb_hari,kapasitas_512gb_hari,catatan
+1080p (2 MP),H.265,10-12,5-6,11-12,22-24,45-50,Rekaman non-stop 24/7; gunakan kartu microSD High Endurance Class 10 / V30
+2K / 3 MP,H.265,21-32,2-3,4-6,8-12,16-24,Rekaman non-stop 24/7; durasi bergantung pada frame rate dan tingkat gerakan
+1080p (2 MP),H.264,20-24,2-3,5-6,11-12,22-25,Kompresi H.264 membutuhkan ruang sekitar dua kali lipat dibanding H.265
+2K / 3 MP,H.264,42-64,1-1.5,2-3,4-6,8-12,Disarankan mengaktifkan H.265 di aplikasi kamera untuk menggandakan durasi
+1080p / 3 MP (Mode Gerak),H.265,1-3,21-45,45-90,90-180,180-360,Estimasi jika merekam hanya saat ada gerakan (1-2 jam aktivitas per hari) dengan loop recording otomatis

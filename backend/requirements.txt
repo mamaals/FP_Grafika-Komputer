@@ -1,0 +1,11 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic-settings>=2.6.0
+langchain-core>=0.3.30
+langchain-community>=0.3.15
+langchain-text-splitters>=0.3.5
+langchain-groq>=0.2.4
+langchain-google-genai>=2.1.0
+langchain-pinecone>=0.2.3
+pinecone>=6.0.0
+rank-bm25>=0.2.2
