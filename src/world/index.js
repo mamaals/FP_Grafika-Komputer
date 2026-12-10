@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildExterior, buildSky } from './exterior.js';
+import { createCashierNPC } from './cashier.js';
 import { buildInterior } from './interior.js';
 import { createMaterials } from './materials.js';
 import { buildStore } from './store.js';
@@ -70,5 +71,6 @@ export function createWorld() {
   buildStore(store, materials, obstacles);
   const displays = buildInterior(furniture, products, materials, obstacles);
   for (const root of [exterior, store, furniture, products]) batchStatic(root);
-  return { scene, sky, obstacles, displays };
+  const cashier = createCashierNPC(scene, obstacles);
+  return { scene, sky, obstacles, displays, cashier };
 }
