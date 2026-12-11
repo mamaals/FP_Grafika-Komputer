@@ -1822,36 +1822,26 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   overflow: hidden;
 }
 
-.tv-hud-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+.tutorial-visual-overview {
+  padding: 0;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  background: #0f1a22;
 }
 
-.tv-badge {
-  padding: 4px 9px;
-  border-radius: 4px;
-  background: #e8825a24;
-  border: 1px solid #e8825a66;
-  color: #f2a483;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+.tutorial-visual-overview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.tv-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background: #0c151ccc;
-  border: 1px solid #ffffff24;
-  color: #d6dfe5;
-  font-size: 0.75rem;
+.tutorial-callout-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .tutorial-visual kbd {

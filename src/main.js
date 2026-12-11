@@ -189,7 +189,6 @@ function start() {
       if (event.code !== 'ShiftLeft' && event.code !== 'ShiftRight') beginVisit();
     }
     if (event.repeat) return;
-    if (event.code === 'KeyV') setMode(player.mode === 'first' ? 'third' : 'first');
     if (event.code === 'KeyC') {
       event.preventDefault();
       ui.showCatalog();
@@ -228,7 +227,9 @@ function start() {
 
   scene.updateMatrixWorld(true);
   renderer.render(scene, camera);
-  ui.showTutorial(false);
+  if (!new URLSearchParams(window.location.search).has('notutorial')) {
+    ui.showTutorial(false);
+  }
   let previousTime = performance.now();
   let frame = 0;
   let renderOnResume = true;
