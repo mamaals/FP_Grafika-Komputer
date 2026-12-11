@@ -4,15 +4,15 @@ import { STORE } from '../config.js';
 import { beam, box, collisionBox, cylinder, mesh, randomFrom, standard } from './geometry.js';
 
 export function buildSky(scene) {
-  scene.fog = new T.FogExp2('#c6d9e5', 0.0175);
+  scene.fog = new T.FogExp2('#c6d9e5', 0.0145);
   const material = new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
     fog: false,
     uniforms: {
-      horizon: { value: new T.Color('#d4e4e7') },
-      blue: { value: new T.Color('#6c9ed0') },
-      cloud: { value: new T.Color('#f8f1dd') },
+      horizon: { value: new T.Color('#c6daf1') },
+      blue: { value: new T.Color('#578fd8') },
+      cloud: { value: new T.Color('#f5f3ec') },
     },
     vertexShader: `
       varying vec3 direction;
@@ -38,7 +38,7 @@ export function buildSky(scene) {
         vec2 uv = d.xz / (max(d.y, 0.025) + .24) * 2.65 + vec2(12.6,4.0);
         float n = noiseAt(uv) * .53 + noiseAt(uv*2.03) * .25 + noiseAt(uv*4.11) * .14 + noiseAt(uv*8.24) * .08;
         float clouds = smoothstep(.55,.76,n) * smoothstep(.02,.14,d.y) * .80;
-        float light = pow(max(0., dot(d, normalize(vec3(-.36,.79,.48)))),12.)*.18;
+        float light = pow(max(0., dot(d, normalize(vec3(-.63,.61,.46)))),12.)*.14;
         gl_FragColor = vec4(mix(base,cloud, clouds + light), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -240,9 +240,8 @@ export function buildExterior(root, mat, obstacles, onAssetReady) {
   ground(root, mat.concrete, 14.3, 1.45, 0, 0.014, 6.65);
   const curb = standard('#8b8a7b');
   box(root, curb, 0, -0.022, 10.18, 66, 0.09, 0.12);
-  const paint = standard('#d7a94f', { roughness: 0.88 });
   const edgePaint = standard('#ccc8b5', { roughness: 0.85 });
-  for (let i = -9; i <= 9; i++) box(root, paint, i * 5.4 + 0.7, -0.044, 16.88, 2.78, 0.007, 0.105, false);
+  for (let i = -9; i <= 9; i++) ground(root, mat.roadPaint, 2.78, 0.105, i * 5.4 + 0.7, -0.050, 16.88);
   for (const z of [10.64, 22.84]) box(root, edgePaint, 0, -0.046, z, 124, 0.006, 0.075, false);
 
   buildNeighbor(root, mat, 14.2, -3.0, 6.6, '#a8a78e');
@@ -287,6 +286,8 @@ export function buildExterior(root, mat, obstacles, onAssetReady) {
     else shadeTrees.push(entry);
     collisionBox(obstacles, x, z, 0.56, 0.56, height);
   }
+  // This tree is across the road beyond the walkable area.
+  shadeTrees.push([-4.8, 25.4, 8.6, 388, 'shade']);
 
   const baseUrl = import.meta.env?.BASE_URL || '/';
   loadInstancedTrees(root, shadeTrees, baseUrl + 'textures/tree.glb', 'shade', onAssetReady);

@@ -17,7 +17,7 @@ function start() {
   renderer.toneMappingExposure = 1.13;
 
   let needsRender = true;
-  const { scene, sky, obstacles, displays, cashier } = createWorld({
+  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance } = createWorld({
     onAssetReady: () => {
       renderer.shadowMap.needsUpdate = true;
       needsRender = true;
@@ -72,7 +72,11 @@ function start() {
     const bounds = canvas.getBoundingClientRect();
     const directHit = hitInteractable((x - bounds.left) / bounds.width * 2 - 1, 1 - (y - bounds.top) / bounds.height * 2);
     if (directHit) activateTarget(directHit);
-  });
+  }, cameraSurfaces);
+  const surveillanceView = {
+    renderer, scene, sky, viewer: camera, avatar: player.avatar.root,
+    markers: [...displays.map(({ icon }) => icon), cashier.icon],
+  };
 
   function beginVisit() {
     if (began) return;
@@ -271,7 +275,8 @@ function start() {
     }
     const cameraMoved = !camera.position.equals(lastPosition) || !camera.quaternion.equals(lastOrientation);
     const avatarMoved = player.mode === 'third' && (cameraMoved || player.walkBlend > 0);
-    if (needsRender || cameraMoved || avatarMoved) {
+    const feedUpdated = surveillance.update(surveillanceView, time);
+    if (needsRender || cameraMoved || avatarMoved || feedUpdated) {
       renderer.shadowMap.needsUpdate ||= avatarMoved;
       sky.position.copy(camera.position);
       renderer.render(scene, camera);

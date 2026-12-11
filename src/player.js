@@ -4,13 +4,15 @@ import { START } from './config.js';
 
 const eye = 1.69;
 const radius = 0.32;
+const cameraClearance = 0.18;
+const cameraGround = new T.Plane(T.Object3D.DEFAULT_UP, -cameraClearance);
 const keyboardLookSpeed = 1.75;
 const pitchLimit = 1.18;
 const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 const limit = T.MathUtils.clamp;
 
 export class Player {
-  constructor(scene, canvas, camera, obstacles, onClick) {
+  constructor(scene, canvas, camera, obstacles, onClick, cameraSurfaces = []) {
     this.canvas = canvas;
     this.camera = camera;
     this.obstacles = obstacles;
@@ -27,6 +29,13 @@ export class Player {
     this.viewRotation = new T.Euler(0, 0, 0, 'YXZ');
     this.focusPoint = new T.Vector3();
     this.cameraOffset = new T.Vector3();
+    this.cameraPath = new T.Ray();
+    this.cameraHit = new T.Vector3();
+    this.cameraVolumes = [
+      ...obstacles.map(({ minX, minZ, maxX, maxZ, height }) =>
+        new T.Box3(new T.Vector3(minX, 0, minZ), new T.Vector3(maxX, height, maxZ))),
+      ...cameraSurfaces.map((surface) => surface.clone()),
+    ].map((volume) => volume.expandByScalar(cameraClearance));
     this.glide = null;
     this.avatar = createAvatar();
     this.avatar.root.visible = false;
@@ -167,6 +176,25 @@ export class Player {
     this.walkTime += dt * (5.2 + this.velocity.length() * 1.4);
   }
 
+  thirdPersonOffsetScale() {
+    const length = this.cameraOffset.length();
+    const ray = this.cameraPath;
+    const hit = this.cameraHit;
+    ray.origin.copy(this.focusPoint);
+    ray.direction.copy(this.cameraOffset).divideScalar(length);
+    let distance = length;
+    if (ray.intersectPlane(cameraGround, hit)) {
+      distance = Math.min(distance, ray.origin.distanceTo(hit));
+    }
+    for (const volume of this.cameraVolumes) {
+      if (volume.containsPoint(ray.origin)) return 0;
+      if (ray.intersectBox(volume, hit)) {
+        distance = Math.min(distance, ray.origin.distanceTo(hit));
+      }
+    }
+    return distance / length;
+  }
+
   update(dt) {
     if (this.paused && dt) return;
     if (this.glide && dt) {
@@ -186,26 +214,18 @@ export class Player {
     this.focusPoint.copy(this.position).y += eye;
     this.camera.position.copy(this.focusPoint);
     this.camera.quaternion.setFromEuler(this.viewRotation);
+    this.avatar.root.position.copy(this.position).y += 0.068;
+    this.avatar.root.rotation.y = this.yaw;
+    const swing = Math.sin(this.walkTime) * this.walkBlend;
+    for (const { side, arm, leg } of this.avatar.limbs) {
+      leg.rotation.x = side * swing * 0.65;
+      arm.rotation.x = -side * swing * 0.49;
+    }
     if (thirdPerson) {
       this.cameraOffset.set(0.72, 0.51, 3.03).applyEuler(this.viewRotation);
-      const check = new T.Vector3();
-      let distance = 1;
-      for (let i = 1; i <= 20; i++) {
-        check.copy(this.focusPoint).addScaledVector(this.cameraOffset, i / 20);
-        if (this.isBlocked(check.x, check.z, 0.13, check.y)) {
-          distance = (i - 1) / 20;
-          break;
-        }
-      }
-      this.camera.position.addScaledVector(this.cameraOffset, distance);
-      this.avatar.root.visible = distance > 0.34;
-      this.avatar.root.position.copy(this.position).y += 0.068;
-      this.avatar.root.rotation.y = this.yaw;
-      for (const { side, arm, leg } of this.avatar.limbs) {
-        const swing = side * Math.sin(this.walkTime) * this.walkBlend;
-        leg.rotation.x = swing * 0.65;
-        arm.rotation.x = -swing * 0.49;
-      }
+      const offsetScale = this.thirdPersonOffsetScale();
+      this.camera.position.addScaledVector(this.cameraOffset, offsetScale);
+      this.avatar.root.visible = offsetScale > 0.34;
     } else {
       this.camera.position.y += bob;
       this.avatar.root.visible = false;

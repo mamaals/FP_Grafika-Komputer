@@ -1,7 +1,10 @@
 import * as T from 'three';
 import { STORE } from '../config.js';
-import { beam, box, collisionBox, cylinder, randomFrom, sign, standard } from './geometry.js';
+import { beam, box, collisionBox, cylinder, pane, randomFrom, sign, standard } from './geometry.js';
 import { partnersTexture, storefrontTexture, textTexture } from './signage.js';
+
+export const CEILING_FIXTURES = [[0.56, 29], [-3.9, 35], [-6.8, 38]].flatMap(([z, intensity]) =>
+  [-3.88, 3.88].map((x) => ({ x, z, intensity })));
 
 function buildRoof(root, mat) {
   const { width, front, back, wallHeight } = STORE;
@@ -47,6 +50,7 @@ function buildRoof(root, mat) {
     const rows = Math.ceil(length / 0.36);
     const tiles = new T.InstancedMesh(geometry, mat.roof, columns * rows);
     const tile = new T.Object3D();
+    const color = new T.Color();
     const random = randomFrom(side + 492);
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < columns; col++) {
@@ -55,7 +59,8 @@ function buildRoof(root, mat) {
         tile.rotation.y = (random() - 0.5) * 0.046;
         tile.updateMatrix();
         tiles.setMatrixAt(index, tile.matrix);
-        tiles.setColorAt(index, new T.Color().setHSL(0.042 + random() * 0.035, 0.28 + random() * 0.24, 0.30 + random() * 0.17));
+        color.setHSL(0.038 + random() * 0.034, 0.31 + random() * 0.24, 0.41 + random() * 0.16, T.SRGBColorSpace);
+        tiles.setColorAt(index, color);
       }
     }
     tiles.castShadow = true;
@@ -74,7 +79,7 @@ function buildGlazing(root, mat, obstacles) {
     const center = side * (entryWidth / 2 + panelWidth / 2);
     box(root, mat.plaster, center, 0.29, front, panelWidth, 0.58, 0.26);
     box(root, mat.ink, center, 0.58, front, panelWidth, 0.085, 0.30);
-    box(root, mat.glass, center, 1.79, front, panelWidth, 2.42, 0.036, false);
+    pane(root, mat.storefrontGlass, center, 1.79, front, panelWidth, 2.42);
     for (let i = 0; i < 4; i++) {
       const x = center + (i / 3 - 0.5) * panelWidth;
       box(root, mat.ink, x, 1.83, front, 0.085, 2.52, 0.10);
@@ -88,16 +93,17 @@ function buildGlazing(root, mat, obstacles) {
     leaf.rotation.y = side * 1.19;
     root.add(leaf);
     const x = side * -0.65;
-    box(leaf, mat.glass, x, 1.37, 0, 1.27, 2.62, 0.027, false);
+    pane(leaf, mat.storefrontGlass, x, 1.37, 0, 1.27, 2.62);
     for (const y of [0.06, 2.70]) box(leaf, mat.ink, x, y, 0, 1.32, 0.085, 0.063);
     for (const edge of [0, side * -1.29]) box(leaf, mat.ink, edge, 1.39, 0, 0.065, 2.67, 0.063);
     box(leaf, mat.silver, side * -1.16, 1.30, 0.075, 0.041, 0.30, 0.058);
     collisionBox(obstacles, side * (entryWidth / 2 - 0.23), front + 0.62, 0.35, 1.26, 2.7);
   }
-  box(root, mat.ink, 0, 2.99, front, entryWidth, 0.13, 0.16);
-  box(root, mat.silver, 0, 0.058, front, entryWidth, 0.06, 0.43);
-  box(root, mat.plaster, 0, 3.64, front, width, 1.16, 0.32);
+  const doorFrame = box(root, mat.ink, 0, 2.99, front, entryWidth, 0.13, 0.16);
+  const threshold = box(root, mat.silver, 0, 0.058, front, entryWidth, 0.06, 0.43);
+  const header = box(root, mat.plaster, 0, 3.64, front, width, 1.16, 0.32);
   sign(root, 0.63, 0.21, [2.28, 1.68, front + 0.06], textTexture('BUKA', '', { background: '#214b3e', align: 'center' }));
+  return [doorFrame, threshold, header];
 }
 
 function buildAwning(root, mat) {
@@ -126,7 +132,7 @@ function buildAwning(root, mat) {
   awning.add(metal);
 
   box(root, mat.ink, 0, 3.49, gate + 0.09, width + 0.12, 0.13, 0.18);
-  box(root, mat.navy, 0, 3.11, gate + 0.21, width + 0.08, 0.87, 0.07);
+  const banner = box(root, mat.navy, 0, 3.11, gate + 0.21, width + 0.08, 0.87, 0.07);
   sign(root, width + 0.05, 0.84, [0, 3.11, gate + 0.251], storefrontTexture());
   box(root, mat.ink, 0, 2.66, gate + 0.21, width + 0.08, 0.047, 0.08);
 
@@ -143,6 +149,7 @@ function buildAwning(root, mat) {
     box(root, mat.ink, x, 5.48, gate + 0.78, 0.25, 0.12, 0.17);
     box(root, mat.light, x, 5.41, gate + 0.79, 0.18, 0.027, 0.11, false);
   }
+  return [metal, banner];
 }
 
 function buildGate(root, mat, obstacles) {
@@ -177,7 +184,7 @@ function buildGate(root, mat, obstacles) {
       spear.rotation.z = Math.PI / 4;
     }
   }
-  box(root, mat.concrete, 0, -0.008, 4.67, 13.72, 0.10, 3.43);
+  box(root, mat.apron, 0, -0.008, 4.67, 13.72, 0.10, 3.43);
   box(root, mat.concrete, 0, 0.008, gate + 0.08, 3.24, 0.09, 0.55);
 }
 
@@ -185,7 +192,7 @@ export function buildStore(root, mat, obstacles) {
   const { width, front, back, wallHeight } = STORE;
   const depth = front - back;
   const middle = (front + back) / 2;
-  box(root, mat.tile, 0, -0.016, middle, width, 0.16, depth);
+  const floor = box(root, mat.tile, 0, -0.016, middle, width, 0.16, depth);
   box(root, mat.plaster, 0, wallHeight / 2, back, width, wallHeight, 0.25);
   collisionBox(obstacles, 0, back, width, 0.25);
   for (const side of [-1, 1]) {
@@ -196,16 +203,15 @@ export function buildStore(root, mat, obstacles) {
     collisionBox(obstacles, x, middle, 0.25, depth);
   }
   box(root, mat.wood, 0, 0.13, back + 0.13, width, 0.18, 0.043);
-  box(root, mat.ceiling, 0, wallHeight - 0.075, middle, width, 0.15, depth);
+  const ceiling = box(root, mat.ceiling, 0, wallHeight - 0.075, middle, width, 0.15, depth);
 
-  for (const z of [0.56, -3.9, -6.8]) {
-    for (const x of [-3.88, 3.88]) {
-      box(root, mat.silver, x, 3.95, z, 2.60, 0.10, 0.20);
-      box(root, mat.light, x, 3.89, z, 2.50, 0.045, 0.14, false);
-    }
+  for (const { x, z } of CEILING_FIXTURES) {
+    box(root, mat.silver, x, 3.95, z, 2.60, 0.10, 0.20);
+    box(root, mat.light, x, 3.89, z, 2.50, 0.045, 0.14, false);
   }
   buildRoof(root, mat);
-  buildGlazing(root, mat, obstacles);
-  buildAwning(root, mat);
+  const glazing = buildGlazing(root, mat, obstacles);
+  const awning = buildAwning(root, mat);
   buildGate(root, mat, obstacles);
+  return [floor, ceiling, ...glazing, ...awning].map((surface) => new T.Box3().setFromObject(surface));
 }

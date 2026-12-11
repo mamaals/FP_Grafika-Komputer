@@ -4,7 +4,7 @@ import { buildExterior, buildSky } from './exterior.js';
 import { createCashierNPC } from './cashier.js';
 import { buildInterior } from './interior.js';
 import { createMaterials } from './materials.js';
-import { buildStore } from './store.js';
+import { buildStore, CEILING_FIXTURES } from './store.js';
 
 function batchStatic(root) {
   root.updateMatrixWorld(true);
@@ -36,23 +36,25 @@ function batchStatic(root) {
 }
 
 function lightWorld(scene) {
-  scene.add(new T.HemisphereLight('#e1efff', '#b8a186', 1.45));
-  const sun = new T.DirectionalLight('#ffecd0', 2.75);
-  sun.position.set(-13, 20, 16);
+  scene.add(new T.HemisphereLight('#e5efff', '#b6ae9f', 1.42));
+  const sun = new T.DirectionalLight('#fff4e5', 2.65);
+  sun.position.set(-17, 16.5, 14.5);
   sun.target.position.set(0, 0, 2);
   const shadow = sun.shadow;
   sun.castShadow = true;
   shadow.mapSize.set(2048, 2048);
   Object.assign(shadow.camera, { left: -25, right: 25, bottom: -24, top: 24, near: 0.3, far: 59 });
   shadow.bias = -0.0002;
-  shadow.normalBias = 0.055;
+  shadow.normalBias = 0.037;
   shadow.radius = 2.2;
   scene.add(sun, sun.target);
 
-  for (const [x, z] of [[-3.8, -4.2], [3.8, -3.7], [0, 0.56]]) {
-    const light = new T.PointLight('#ffead3', 34, 10, 2);
-    light.position.set(x, 3.72, z);
-    scene.add(light);
+  // Wide beams light the displays and the aisle beneath the ceiling fixtures.
+  for (const { x, z, intensity } of CEILING_FIXTURES) {
+    const light = new T.SpotLight('#fff8ed', intensity * 0.76, 8, 1.40, 0.96, 2);
+    light.position.set(x, 3.84, z);
+    light.target.position.set(x * 0.87, 0, z);
+    scene.add(light, light.target);
   }
 }
 
@@ -66,11 +68,11 @@ export function createWorld({ onAssetReady } = {}) {
   const sky = buildSky(scene);
   lightWorld(scene);
   const obstacles = [];
-  const materials = createMaterials();
+  const materials = createMaterials(CEILING_FIXTURES);
   buildExterior(exterior, materials, obstacles, onAssetReady);
-  buildStore(store, materials, obstacles);
-  const displays = buildInterior(furniture, products, materials, obstacles);
+  const cameraSurfaces = buildStore(store, materials, obstacles);
+  const { displays, surveillance } = buildInterior(furniture, products, materials, obstacles);
   for (const root of [exterior, store, furniture, products]) batchStatic(root);
   const cashier = createCashierNPC(scene, obstacles);
-  return { scene, sky, obstacles, displays, cashier };
+  return { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance };
 }

@@ -15,6 +15,12 @@ export function box(parent, material, x, y, z, w, h, d, shadow = true) {
   return mesh(parent, new T.BoxGeometry(w, h, d), material, x, y, z, shadow);
 }
 
+export function pane(parent, material, x, y, z, width, height, yaw = 0) {
+  const glass = mesh(parent, new T.PlaneGeometry(width, height), material, x, y, z, false);
+  glass.rotation.y = yaw;
+  return glass;
+}
+
 export function cylinder(parent, material, x, y, z, top, bottom, height, segments = 20) {
   return mesh(parent, new T.CylinderGeometry(top, bottom, height, segments), material, x, y, z);
 }

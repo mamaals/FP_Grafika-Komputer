@@ -2,7 +2,7 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { box, canvasTexture, cylinder, mesh, standard } from './geometry.js';
 
-const shell = standard('#f0efeb', { roughness: 0.31 });
+const shell = standard('#f0efed', { roughness: 0.37 });
 const seam = standard('#b4b9ba', { roughness: 0.58 });
 const black = standard('#171a1b', { roughness: 0.39 });
 const bezel = standard('#32383b', { roughness: 0.28 });
@@ -13,12 +13,16 @@ const optic = new T.MeshPhysicalMaterial({
 });
 const glint = standard('#6699af', { emissive: '#334c69', emissiveIntensity: 0.31, roughness: 0.24 });
 const emitter = standard('#e1c882', { roughness: 0.34 });
+const darkIR = new T.MeshPhysicalMaterial({ color: '#292d30', roughness: 0.29, clearcoat: 0.5 });
 const red = standard('#953d47', { roughness: 0.31 });
 const blue = standard('#366082', { roughness: 0.31 });
 const colorVuMagenta = standard('#d13866', { roughness: 0.35 });
 const colorVuYellow = standard('#e5b832', { roughness: 0.35 });
 const colorVuCyan = standard('#2398cc', { roughness: 0.35 });
 const indicator = standard('#3c946d', { emissive: '#11492f', roughness: 0.54 });
+const rangerPanel = new T.MeshPhysicalMaterial({
+  color: '#141718', roughness: 0.39, specularIntensity: 0.76, clearcoat: 0.12, clearcoatRoughness: 0.26,
+});
 const labels = new Map();
 
 function lathe(root, material, profile) {
@@ -27,6 +31,18 @@ function lathe(root, material, profile) {
 
 function rounded(root, material, x, y, z, width, height, depth, corner) {
   return mesh(root, new RoundedBoxGeometry(width, height, depth, 3, corner), material, x, y, z);
+}
+
+function facePlate(root, material, y, z, width, height, depth, corner) {
+  const x = width / 2;
+  const h = height / 2;
+  const shape = new T.Shape()
+    .moveTo(-x + corner, -h).lineTo(x - corner, -h)
+    .quadraticCurveTo(x, -h, x, -h + corner).lineTo(x, h - corner)
+    .quadraticCurveTo(x, h, x - corner, h).lineTo(-x + corner, h)
+    .quadraticCurveTo(-x, h, -x, h - corner).lineTo(-x, -h + corner)
+    .quadraticCurveTo(-x, -h, -x + corner, -h);
+  return mesh(root, new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 8 }), material, 0, y, z);
 }
 
 function ellipsoid(root, material, x, y, z, rx, ry, rz) {
@@ -53,9 +69,10 @@ function lens(root, x, y, z, radius) {
   const assembly = at(root, 'Lensa', x, y, z);
   disk(assembly, black, 0, 0, 0, radius, 0.02);
   disk(assembly, bezel, 0, 0, 0.013, radius * 0.82, 0.013);
-  disk(assembly, metal, 0, 0, 0.021, radius * 0.61, 0.009);
-  ellipsoid(assembly, optic, 0, 0, 0.025, radius * 0.54, radius * 0.54, radius * 0.18);
-  ellipsoid(assembly, glint, -radius * 0.12, radius * 0.14, 0.027 + radius * 0.17, radius * 0.13, radius * 0.07, 0.002);
+  disk(assembly, metal, 0, 0, 0.020, radius * 0.65, 0.007);
+  disk(assembly, black, 0, 0, 0.023, radius * 0.59, 0.007);
+  ellipsoid(assembly, optic, 0, 0, 0.025, radius * 0.52, radius * 0.52, radius * 0.15);
+  ellipsoid(assembly, glint, -radius * 0.16, radius * 0.18, 0.025 + radius * 0.14, radius * 0.12, radius * 0.065, 0.0018);
 }
 
 function lamp(root, material, x, y, z, radius) {
@@ -125,17 +142,24 @@ function bottomPedestalMount(root, y, z) {
   cylinder(mount, shell, 0, 0.015, -0.04, 0.20, 0.21, 0.038, 32);
 }
 
-function ezvizIndoor(root, pro) {
+function ezvizIndoor(root, pro, dualLights = false) {
   lathe(root, shell, [[0, 0], [0.275, 0], [0.315, 0.014], [0.349, 0.041],
     [0.366, 0.10], [0.374, 0.205], [0.370, 0.235], [0.349, 0.265],
     [0.290, 0.332], [0.252, 0.353], [0, 0.353]]);
   lathe(root, seam, [[0.372, 0.202], [0.375, 0.204], [0.375, 0.208], [0.373, 0.210]]);
-  ellipsoid(root, shell, 0, 0.663, 0, 0.372, 0.349, 0.357);
-  ellipsoid(root, bezel, 0, 0.698, 0.294, pro ? 0.249 : 0.251, 0.269, 0.080);
-  ellipsoid(root, black, 0, 0.698, 0.306, 0.230, 0.251, 0.073);
-  lens(root, 0, pro ? 0.662 : 0.682, 0.374, pro ? 0.085 : 0.096);
-  lamp(root, pro ? emitter : optic, 0, pro ? 0.774 : 0.798, 0.373, pro ? 0.021 : 0.014);
-  lamp(root, optic, 0, 0.551, 0.359, 0.013);
+  ellipsoid(root, shell, 0, 0.672, 0, 0.369, 0.350, 0.359);
+  const face = at(root, 'Panel optik', 0, 0.705, 0.282);
+  ellipsoid(face, seam, 0, 0.01, 0, 0.267, 0.287, 0.092);
+  ellipsoid(face, bezel, 0, 0.007, 0.012, 0.249, 0.269, 0.086);
+  ellipsoid(face, black, 0, 0.004, 0.024, 0.233, 0.252, 0.080);
+  ellipsoid(face, bezel, 0, -0.054, 0.069, 0.151, 0.151, 0.039);
+  lens(face, 0, pro ? -0.040 : -0.060, 0.105, pro ? 0.070 : 0.077);
+  if (dualLights) {
+    for (const side of [-1, 1]) lamp(face, emitter, side * 0.125, -0.04, 0.092, 0.018);
+  } else {
+    lamp(face, pro ? emitter : darkIR, 0, 0.081, 0.098, pro ? 0.019 : 0.015);
+  }
+  lamp(face, darkIR, 0, -0.167, 0.081, 0.013);
   for (const side of [-1, 1]) {
     const pivot = disk(root, shell, side * 0.360, 0.658, -0.011, 0.094, 0.019);
     pivot.rotation.set(0, 0, Math.PI / 2);
@@ -150,14 +174,16 @@ function ezvizIndoor(root, pro) {
   rearPorts(root, 0.099, -0.363, pro);
 }
 
-function rangerFace(root, rows) {
-  const columns = 20;
+function curvedPanel(root, material, rows, wrapAround = false) {
+  const columns = wrapAround ? 48 : 24;
   const vertices = [];
   const indices = [];
-  for (const [r, y, spread] of rows) {
+  for (const [radius, y, halfOpening] of rows) {
+    const start = wrapAround ? halfOpening : -halfOpening;
+    const end = wrapAround ? Math.PI * 2 - halfOpening : halfOpening;
     for (let col = 0; col <= columns; col++) {
-      const angle = (col / columns * 2 - 1) * spread;
-      vertices.push((r + 0.007) * Math.sin(angle), y, (r + 0.007) * Math.cos(angle));
+      const angle = T.MathUtils.lerp(start, end, col / columns);
+      vertices.push(radius * Math.sin(angle), y, radius * Math.cos(angle));
     }
   }
   for (let row = 0; row < rows.length - 1; row++) {
@@ -171,23 +197,38 @@ function rangerFace(root, rows) {
   geometry.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  mesh(root, geometry, black);
+  mesh(root, geometry, material);
 }
 
 function ranger(root) {
-  lathe(root, shell, [[0, 0], [0.264, 0], [0.309, 0.021], [0.332, 0.065],
-    [0.354, 0.174], [0.364, 0.293], [0.363, 0.398], [0, 0.398]]);
-  lathe(root, seam, [[0.361, 0.396], [0.362, 0.405]]);
-  const face = [[0.356, 0.514, 0.06], [0.352, 0.531, 0.23], [0.349, 0.554, 0.37],
-    [0.342, 0.589, 0.48], [0.323, 0.664, 0.53], [0.293, 0.756, 0.57],
-    [0.256, 0.840, 0.64], [0.211, 0.901, 0.74], [0.159, 0.953, 0.88],
-    [0.093, 0.984, 1.04], [0.036, 0.997, 1.30]];
-  lathe(root, shell, [[0, 0.405], [0.363, 0.405], [0.362, 0.455], ...face.map(([r, y]) => [r, y]), [0, 1]]);
-  rangerFace(root, face);
-  lens(root, 0, 0.667, 0.329, 0.088);
-  lamp(root, indicator, 0, 0.853, 0.249, 0.009);
-  logo(root, 'imou', 0, 0.285, 0.365, 0.15);
-  rounded(root, black, 0, 0.061, -0.332, 0.052, 0.025, 0.017, 0.009);
+  lathe(root, shell, [[0, 0], [0.244, 0], [0.291, 0.009], [0.324, 0.030], [0.346, 0.063],
+    [0.362, 0.115], [0.373, 0.192], [0.377, 0.285], [0.377, 0.403], [0.375, 0.409], [0, 0.409]]);
+  lathe(root, seam, [[0.371, 0.408], [0.373, 0.414]]);
+  // Each row describes the shell radius, height, and half width of the U-shaped insert.
+  const face = [
+    [0.375, 0.509, 0.010], [0.374, 0.517, 0.045], [0.373, 0.530, 0.078],
+    [0.372, 0.551, 0.110], [0.369, 0.578, 0.135], [0.367, 0.607, 0.151],
+    [0.363, 0.642, 0.159], [0.358, 0.680, 0.161], [0.347, 0.727, 0.161],
+    [0.326, 0.789, 0.161], [0.302, 0.840, 0.160], [0.270, 0.887, 0.159],
+    [0.233, 0.925, 0.158], [0.190, 0.955, 0.154], [0.148, 0.979, 0.139],
+    [0.099, 0.993, 0.096], [0.046, 0.999, 0.044], [0.003, 1.001, 0.0029],
+  ];
+  lathe(root, shell, [[0, 0.413], [0.375, 0.413], [0.377, 0.419], [0.377, 0.473],
+    ...face.map(([radius, y]) => [radius, y]), [0, 1.001]]);
+  curvedPanel(root, rangerPanel, face.map(([radius, y, halfWidth]) => [
+    radius + 0.0018, y, Math.asin(halfWidth / radius),
+  ]));
+
+  const optics = at(root, 'Lensa Ranger 2', 0, 0.680, 0.358);
+  optics.rotation.x = -0.17;
+  disk(optics, black, 0, 0, 0.003, 0.086, 0.010);
+  disk(optics, bezel, 0, 0, 0.009, 0.072, 0.006);
+  disk(optics, black, 0, 0, 0.012, 0.064, 0.006);
+  ellipsoid(optics, optic, 0, 0, 0.014, 0.049, 0.049, 0.011);
+  ellipsoid(optics, glint, -0.016, 0.016, 0.023, 0.008, 0.005, 0.0016);
+  ellipsoid(root, indicator, 0, 0.887, 0.273, 0.009, 0.009, 0.0015);
+  logo(root, 'imou', 0, 0.285, 0.379, 0.242);
+  rounded(root, black, 0, 0.068, -0.350, 0.052, 0.025, 0.014, 0.007);
 }
 
 function wallBracket(root, high, back, width) {
@@ -200,22 +241,29 @@ function wallBracket(root, high, back, width) {
 }
 
 function h8c(root) {
-  wallBracket(root, 0.974, -0.490, 0.428);
-  lathe(root, shell, [[0, 0.805], [0.239, 0.805], [0.266, 0.842], [0.265, 0.933], [0, 0.933]]);
-  lathe(root, shell, [[0, 0.556], [0.314, 0.556], [0.331, 0.563],
-    [0.335, 0.842], [0.326, 0.859], [0, 0.859]]);
-  lathe(root, seam, [[0.333, 0.550], [0.334, 0.557]]);
-  lathe(root, shell, [[0, 0.092], [0.114, 0.100], [0.211, 0.122], [0.264, 0.168], [0.312, 0.241],
-    [0.330, 0.333], [0.333, 0.549], [0, 0.549]]);
-  const front = at(root, 'Panel lensa', 0, 0.252, 0.305);
-  front.rotation.x = 0.17;
-  ellipsoid(front, black, 0, 0, 0, 0.194, 0.178, 0.083);
-  lens(front, 0, 0.025, 0.081, 0.096);
+  wallBracket(root, 0.985, -0.475, 0.458);
+  lathe(root, shell, [[0, 0.836], [0.194, 0.836], [0.218, 0.860], [0.218, 0.942], [0, 0.942]]);
+  lathe(root, shell, [[0, 0.567], [0.312, 0.567], [0.331, 0.574],
+    [0.335, 0.852], [0.327, 0.863], [0, 0.863]]);
+  lathe(root, seam, [[0.33, 0.557], [0.333, 0.564], [0.333, 0.572]]);
+  const panHead = at(root, 'Kepala pan-tilt', 0, 0, 0);
+  ellipsoid(panHead, black, 0, 0.304, 0.065, 0.223, 0.249, 0.246);
+  curvedPanel(panHead, shell, [
+    [0.11, 0.075, 0.86], [0.173, 0.10, 0.84], [0.249, 0.145, 0.71],
+    [0.296, 0.209, 0.67], [0.323, 0.286, 0.64], [0.331, 0.379, 0.63],
+    [0.333, 0.417, 0.61], [0.333, 0.453, 0.55], [0.333, 0.485, 0.47],
+    [0.333, 0.507, 0.37], [0.333, 0.525, 0.23], [0.333, 0.535, 0.12], [0.333, 0.54, 0],
+    [0.333, 0.559, 0],
+  ], true);
+  const front = at(panHead, 'Panel lensa', 0, 0.304, 0.273);
+  front.rotation.x = 0.055;
+  ellipsoid(front, black, 0, 0, -0.014, 0.167, 0.219, 0.065);
+  lens(front, 0, 0.026, 0.052, 0.076);
   for (const side of [-1, 1]) {
-    lamp(front, optic, side * 0.105, 0.080, 0.055, 0.024);
-    lamp(front, emitter, side * 0.099, -0.090, 0.055, 0.029);
+    lamp(front, darkIR, side * 0.084, 0.108, 0.039, 0.027);
+    lamp(front, darkIR, side * 0.086, -0.069, 0.040, 0.031);
   }
-  logo(root, 'EZVIZ', 0, 0.703, 0.336, 0.122);
+  logo(root, 'EZVIZ', 0, 0.708, 0.336, 0.151);
 }
 
 // Photo-faithful EZVIZ H8c 4G: sleek tall white capsule, no external antennas, black recessed lower sphere
@@ -241,20 +289,24 @@ function cruiser(root) {
   lathe(root, shell, [[0, 0.398], [0.286, 0.398], [0.299, 0.411], [0.290, 0.467],
     [0.279, 0.639], [0.257, 0.690], [0.225, 0.715], [0.206, 0.754],
     [0, 0.754]]);
-  lathe(root, black, [[0, 0.150], [0.165, 0.158], [0.230, 0.187],
-    [0.266, 0.256], [0.283, 0.397], [0, 0.397]]);
-  ellipsoid(root, bezel, 0, 0.263, 0.226, 0.198, 0.170, 0.111);
-  const front = at(root, 'Penerang dan lensa', 0, 0.258, 0.277);
-  front.rotation.x = 0.15;
-  ellipsoid(front, black, 0, 0, 0, 0.182, 0.151, 0.071);
-  lens(front, 0, 0.024, 0.069, 0.088);
-  lamp(front, red, -0.125, 0.017, 0.052, 0.021);
-  lamp(front, blue, 0.125, 0.017, 0.052, 0.021);
-  for (const x of [-0.092, -0.032, 0.032, 0.092]) {
-    lamp(front, emitter, x, -0.099 + Math.abs(x) * 0.20, 0.055, 0.021);
+  curvedPanel(root, black, [
+    [0.153, 0.158, 0.69], [0.202, 0.192, 0.72], [0.254, 0.248, 0.68],
+    [0.277, 0.348, 0.65], [0.294, 0.406, 0],
+  ], true);
+  ellipsoid(root, black, 0, 0.278, 0.097, 0.206, 0.164, 0.217);
+  const front = at(root, 'Penerang dan lensa', 0, 0.281, 0.275);
+  front.rotation.x = 0.04;
+  ellipsoid(front, black, 0, 0.002, -0.03, 0.193, 0.153, 0.075);
+  facePlate(front, bezel, 0.004, 0.004, 0.336, 0.268, 0.026, 0.076);
+  facePlate(front, black, 0.004, 0.027, 0.32, 0.248, 0.013, 0.067);
+  lens(front, 0, 0.018, 0.041, 0.076);
+  lamp(front, red, -0.116, 0.022, 0.039, 0.019);
+  lamp(front, blue, 0.116, 0.022, 0.039, 0.019);
+  for (const x of [-0.087, -0.029, 0.029, 0.087]) {
+    lamp(front, emitter, x, -0.096 + Math.abs(x) * 0.21, 0.039, 0.021);
   }
-  twinAntennas(root, 0.266, 0.554, -0.239, 0.511);
-  logo(root, 'imou', 0, 0.510, 0.292, 0.127);
+  twinAntennas(root, 0.279, 0.617, -0.211, 0.555, 0.045);
+  logo(root, 'imou', 0, 0.539, 0.288, 0.120);
 }
 
 // Photo-faithful EZVIZ H9c Dual: horizontal pill visor on top, downward side antennas, black lower arch with 4 corner lamps
@@ -355,15 +407,33 @@ function turretCamera(root, brandLabel = 'HiLook', { rectWindow = false, diffuse
   }
 }
 
+function hiLookCompactTurret(root) {
+  lathe(root, shell, [[0, 0.651], [0.472, 0.651], [0.48, 0.665], [0.488, 0.844], [0.476, 0.871], [0, 0.871]]);
+  curvedPanel(root, shell, [
+    [0.252, 0.195, 0.79], [0.310, 0.257, 0.86], [0.393, 0.379, 0.87],
+    [0.444, 0.541, 0.74], [0.466, 0.620, 0.48], [0.474, 0.647, 0],
+  ], true);
+  ellipsoid(root, shell, 0, 0.366, 0.033, 0.329, 0.302, 0.329);
+  const swivel = at(root, 'Turret', 0, 0.344, 0.292);
+  swivel.rotation.x = 0.27;
+  disk(swivel, seam, 0, 0, 0.010, 0.248, 0.039);
+  disk(swivel, bezel, 0, 0, 0.030, 0.233, 0.031);
+  ellipsoid(swivel, black, 0, 0, 0.046, 0.224, 0.224, 0.025);
+  lens(swivel, 0, -0.016, 0.071, 0.122);
+  logo(root, 'HiLook', 0.304, 0.603, 0.365, 0.145).rotation.y = 0.63;
+}
+
 function h1c(root) {
-  lathe(root, shell, [[0, 0], [0.275, 0], [0.297, 0.020], [0.267, 0.048],
-    [0.165, 0.102], [0.109, 0.153], [0.090, 0.215], [0, 0.215]]);
-  cylinder(root, shell, 0, 0.300, 0, 0.052, 0.056, 0.222);
-  rounded(root, shell, 0, 0.690, 0, 0.575, 0.605, 0.215, 0.092);
-  rounded(root, black, 0, 0.690, 0.034, 0.538, 0.569, 0.157, 0.075);
-  lens(root, 0, 0.773, 0.114, 0.115);
-  logo(root, 'EZVIZ', 0, 0.592, 0.114, 0.176);
-  for (const side of [-1, 1]) disk(root, bezel, side * 0.169, 0.505, 0.113, 0.011, 0.006);
+  lathe(root, seam, [[0, 0], [0.265, 0], [0.288, 0.017], [0, 0.017]]);
+  lathe(root, shell, [[0, 0.014], [0.285, 0.014], [0.298, 0.027], [0.263, 0.050],
+    [0.154, 0.082], [0.110, 0.112], [0.093, 0.158], [0.092, 0.178], [0, 0.178]]);
+  cylinder(root, shell, 0, 0.283, 0, 0.052, 0.056, 0.222);
+  rounded(root, shell, 0, 0.688, 0, 0.578, 0.577, 0.214, 0.107);
+  facePlate(root, bezel, 0.688, 0.089, 0.548, 0.550, 0.024, 0.101);
+  facePlate(root, black, 0.688, 0.112, 0.522, 0.524, 0.008, 0.094);
+  lens(root, 0, 0.760, 0.120, 0.116);
+  logo(root, 'EZVIZ', 0, 0.605, 0.121, 0.174);
+  disk(root, bezel, 0.170, 0.493, 0.119, 0.009, 0.006);
 }
 
 function h3cColor(root) {
@@ -374,10 +444,11 @@ function h3cColor(root) {
     [0.051, -0.199], [0.051, -0.131], [0.076, -0.130], [0.082, -0.095],
     [0.153, -0.054], [0.224, 0.004], [0.247, 0.061], [0.255, 0.150],
     [0.252, 0.387], [0.232, 0.423], [0, 0.423]]);
-  disk(root, blue, 0, 0.260, 0.151, 0.256, 0.007);
-  disk(root, black, 0, 0.260, 0.426, 0.213, 0.018);
-  lens(root, 0, 0.275, 0.438, 0.113);
-  for (const side of [-1, 1]) lamp(root, emitter, side * 0.091, 0.146, 0.437, 0.026);
+  disk(root, blue, 0, 0.260, 0.151, 0.256, 0.006);
+  disk(root, seam, 0, 0.260, 0.420, 0.227, 0.012);
+  disk(root, black, 0, 0.260, 0.429, 0.213, 0.018);
+  lens(root, 0, 0.278, 0.441, 0.100);
+  for (const side of [-1, 1]) lamp(root, emitter, side * 0.086, 0.164, 0.438, 0.022);
   logo(root, 'EZVIZ', 0.254, 0.286, 0.255, 0.119).rotation.y = Math.PI / 2;
 }
 
@@ -462,15 +533,18 @@ function dahuaBullet(root) {
 }
 
 const domeCover = new T.MeshPhysicalMaterial({
-  color: '#879aa5', roughness: 0.15, transparent: true, opacity: 0.35, depthWrite: false,
+  color: '#87919b', roughness: 0.12, clearcoat: 0.88, clearcoatRoughness: 0.10,
+  transparent: true, opacity: 0.25, depthWrite: false,
 });
 
 function hikvisionDome(root) {
   lathe(root, shell, [[0, 0.463], [0.325, 0.463], [0.394, 0.477], [0.456, 0.505],
     [0.491, 0.548], [0.493, 0.790], [0.486, 0.831], [0.450, 0.858], [0, 0.858]]);
-  ellipsoid(root, black, 0, 0.460, 0, 0.320, 0.153, 0.320);
-  ellipsoid(root, bezel, 0, 0.337, 0.033, 0.192, 0.193, 0.230);
+  lathe(root, seam, [[0.371, 0.455], [0.391, 0.461], [0.392, 0.477]]);
+  ellipsoid(root, black, 0, 0.460, 0, 0.320, 0.144, 0.320);
+  ellipsoid(root, bezel, 0, 0.337, 0.051, 0.181, 0.183, 0.227);
   lens(root, 0, 0.308, 0.257, 0.125);
+  for (const side of [-1, 1]) lamp(root, darkIR, side * 0.113, 0.311, 0.222, 0.017);
   const cover = new T.SphereGeometry(0.372, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
   mesh(root, cover, domeCover, 0, 0.473, 0, false);
   logo(root, 'HIKVISION', 0, 0.676, 0.495, 0.222);
@@ -481,13 +555,13 @@ const builders = {
   'ezviz-c6n': (root) => ezvizIndoor(root, false),
   'imou-ranger-2-3mp': ranger,
   'ezviz-h6c-3mp': (root) => ezvizIndoor(root, true),
-  'hilook-thc-t120-pc': (root) => turretCamera(root, 'HiLook'),
+  'hilook-thc-t120-pc': hiLookCompactTurret,
   'ezviz-h8c-4mp': h8c,
   'imou-cruiser-sc-3mp': cruiser,
 
   // 26 verified catalog models (photo-faithful per series)
   'ezviz-h1c': h1c,
-  'ezviz-h6c-5mp': (root) => ezvizIndoor(root, true),
+  'ezviz-h6c-5mp': (root) => ezvizIndoor(root, true, true),
   'ezviz-h3c-color': h3cColor,
   'ezviz-h8c': h8c,
   'ezviz-h8c-4g': ezvizH8c4g,

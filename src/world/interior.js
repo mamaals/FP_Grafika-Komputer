@@ -1,14 +1,17 @@
 import * as T from 'three';
 import { DISPLAY_PRODUCTS, PRODUCTS } from '../products.js';
 import { createCameraModel } from './cameras.js';
-import { beam, box, canvasTexture, collisionBox, cylinder, randomFrom, sign, standard } from './geometry.js';
+import { beam, box, canvasTexture, collisionBox, cylinder, mesh, pane, sign, standard } from './geometry.js';
 import { paintCamera, textTexture } from './signage.js';
+import { buildSurveillance } from './surveillance.js';
 
 const extraProductIds = new Set(['ezviz-h1c', 'ezviz-h3c-color', 'hikvision-ds-2cd1121g0-i']);
 const showroomProducts = [...DISPLAY_PRODUCTS, ...PRODUCTS.filter(({ id }) => extraProductIds.has(id))];
 const sideCabinetDepth = 0.72;
 const backCabinetDepth = 0.86;
 const cabinetTopOverhang = 0.04;
+const cabinetShadowGeometry = new T.PlaneGeometry(1, 1);
+cabinetShadowGeometry.rotateX(-Math.PI / 2);
 
 const positionFor = (root, x, z, rotation) => {
   const group = new T.Group();
@@ -51,18 +54,22 @@ function saleBox(root, product, texture, x, y, z, width, height, depth) {
 
 function cabinet(root, mat, inventory, maps, x, z, rotation, width, depth, top = 1.11) {
   const furniture = positionFor(root, x, z, rotation);
+  const shadow = mesh(furniture, cabinetShadowGeometry, mat.cabinetShadow, 0, 0.065, 0, false);
+  shadow.scale.set(width + 0.52, 1, depth + 0.48);
   box(furniture, mat.ink, 0, 0.13, 0, width, 0.17, depth);
-  box(furniture, mat.glass, 0, 0.644, depth / 2, width, 0.91, 0.022, false);
-  box(furniture, mat.glass, -width / 2, 0.644, 0, 0.022, 0.91, depth, false);
-  box(furniture, mat.glass, width / 2, 0.644, 0, 0.022, 0.91, depth, false);
-  box(furniture, mat.blue, 0, 0.631, -depth / 2, width, 0.91, 0.028);
+  pane(furniture, mat.cabinetGlass, 0, 0.644, depth / 2, width, 0.91);
+  for (const side of [-1, 1]) pane(furniture, mat.cabinetGlass, side * width / 2, 0.644, 0, depth, 0.91, side * Math.PI / 2);
+  box(furniture, mat.cabinetLiner, 0, 0.631, -depth / 2, width, 0.91, 0.028);
   for (const y of [0.214, 0.59, top - 0.05]) {
-    box(furniture, mat.silver, 0, y, 0, width, 0.038, depth + 0.031);
-    if (y > 0.9) box(furniture, mat.navy, 0, y + 0.035, 0, width + 0.07, 0.065, depth + cabinetTopOverhang * 2);
+    box(furniture, mat.cabinetLiner, 0, y, 0, width, 0.03, depth);
+    box(furniture, mat.cabinetMetal, 0, y, depth / 2, width + 0.025, 0.041, 0.037);
+    if (y > 0.9) {
+      box(furniture, mat.cabinetTop, 0, y + 0.035, 0, width + 0.07, 0.065, depth + cabinetTopOverhang * 2);
+    }
   }
   for (const barX of [-width / 2, 0, width / 2]) {
     for (const barZ of [-depth / 2, depth / 2]) {
-      box(furniture, mat.silver, barX, 0.621, barZ, 0.036, 1.015, 0.04);
+      box(furniture, mat.cabinetMetal, barX, 0.621, barZ, 0.036, 1.015, 0.04);
     }
   }
 
@@ -101,11 +108,13 @@ function productStand(root, mat, product, layout, marker) {
   const label = textTexture(product.name, product.brand, { background: '#1c3441' });
 
   box(display, mat.ink, 0, height + 0.027, 0.06, 0.88, 0.054, 0.60);
-  box(display, mat.silver, 0, height + 0.029, 0.38, 0.80, 0.064, 0.022);
-  const labelY = height - 0.085;
-  const labelZ = depth / 2 + cabinetTopOverhang + 0.013;
-  box(display, mat.silver, 0, labelY, labelZ - 0.012, 0.69, 0.19, 0.02, false);
-  sign(display, 0.67, 0.18, [0, labelY, labelZ], label);
+  box(display, mat.cabinetMetal, 0, height + 0.029, 0.38, 0.80, 0.064, 0.022);
+  const nameplate = new T.Group();
+  nameplate.position.set(0, height + 0.087, depth / 2 + 0.019);
+  nameplate.rotation.x = -0.28;
+  display.add(nameplate);
+  box(nameplate, mat.ink, 0, 0, 0, 0.69, 0.147, 0.024, false);
+  sign(nameplate, 0.67, 0.13, [0, 0, 0.013], label);
   const model = createCameraModel(product);
   model.position.set(0, height + 0.057, 0.044);
   model.scale.setScalar(1.16);
@@ -135,46 +144,6 @@ function productStand(root, mat, product, layout, marker) {
   };
 }
 
-function surveillanceTiles() {
-  return canvasTexture(640, 380, (ctx, w, h) => {
-    const random = randomFrom(31);
-    ctx.fillStyle = '#0e1719';
-    ctx.fillRect(0, 0, w, h);
-    const names = ['DEPAN', 'PINTU', 'LORONG', 'KASIR'];
-    for (let i = 0; i < 4; i++) {
-      const x = (i % 2) * 319 + 4;
-      const y = Math.floor(i / 2) * 186 + 4;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x, y, 311, 178);
-      ctx.clip();
-      const g = ctx.createLinearGradient(x, y, x + 125, y + 178);
-      g.addColorStop(0, ['#a5b3a8', '#a5a095', '#8ca19b', '#b3b4a7'][i]);
-      g.addColorStop(1, '#354a4a');
-      ctx.fillStyle = g;
-      ctx.fillRect(x, y, 311, 178);
-      ctx.fillStyle = '#c7c0a4';
-      ctx.beginPath();
-      ctx.moveTo(x, y + 106);
-      ctx.lineTo(x + 213, y + 74);
-      ctx.lineTo(x + 319, y + 124);
-      ctx.lineTo(x + 319, y + 182);
-      ctx.lineTo(x, y + 182);
-      ctx.fill();
-      ctx.fillStyle = '#52636a';
-      for (let j = 0; j < 6; j++) ctx.fillRect(x + j * (43 + i), y + 20 + j * 4, 24 + i * 2, 70 - j * 6);
-      ctx.fillStyle = 'rgba(0,0,0,.19)';
-      for (let j = 0; j < 280; j++) ctx.fillRect(x + random() * 311, y + random() * 178, random() * 11, 1);
-      ctx.font = '17px monospace';
-      ctx.fillStyle = '#eef9f0';
-      ctx.fillText(names[i], x + 12, y + 25);
-      ctx.fillStyle = '#d97865';
-      ctx.fillRect(x + 278, y + 16, 8, 8);
-      ctx.restore();
-    }
-  });
-}
-
 function workbench(root, mat, obstacles) {
   const steel = standard('#30383a', { metalness: 0.36, roughness: 0.58 });
   const x = -5.04;
@@ -187,8 +156,6 @@ function workbench(root, mat, obstacles) {
   box(root, mat.ink, x + 0.19, 1.09, z + 0.09, 0.62, 0.17, 0.39);
   box(root, mat.silver, x + 0.19, 1.09, z + 0.294, 0.57, 0.066, 0.018);
   for (const dx of [-0.13, -0.077, -0.024]) box(root, mat.light, x + dx + 0.24, 1.092, z + 0.308, 0.015, 0.011, 0.014, false);
-  box(root, mat.ink, x + 0.24, 2.13, -8.18, 1.87, 1.10, 0.075);
-  sign(root, 1.77, 1.015, [x + 0.24, 2.13, -8.136], surveillanceTiles(), { toneMapped: false });
   beam(root, mat.ink, [x + 0.18, 1.62, -8.15], [x + 0.18, 1.15, -8.21], 0.017);
   box(root, mat.silver, x + 0.34, 1.10, -8.15, 0.24, 0.13, 0.052);
   const seatX = x + 0.38;
@@ -204,6 +171,7 @@ function workbench(root, mat, obstacles) {
     box(root, mat.wood, doorX, y, -8.154, 0.85, 0.79, 0.016);
   }
   box(root, mat.silver, doorX - 0.43, 1.32, -8.141, 0.145, 0.042, 0.108);
+  return buildSurveillance(root, mat, x + 0.24, 2.13, -8.136);
 }
 
 export function buildInterior(staticRoot, productsRoot, mat, obstacles) {
@@ -247,6 +215,6 @@ export function buildInterior(staticRoot, productsRoot, mat, obstacles) {
   const rug = standard('#263539', { roughness: 1 });
   box(staticRoot, rug, 0, 0.072, 2.32, 2.90, 0.015, 0.97, false);
   for (let i = 0; i < 16; i++) box(staticRoot, mat.blue, 0, 0.081, 1.896 + i * 0.055, 2.79, 0.009, 0.011, false);
-  workbench(staticRoot, mat, obstacles);
-  return displays;
+  const surveillance = workbench(staticRoot, mat, obstacles);
+  return { displays, surveillance };
 }
