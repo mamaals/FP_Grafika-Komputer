@@ -12,6 +12,7 @@ const productPhoto = (product) => import.meta.env.BASE_URL + 'camera-images/' + 
 const camerasById = new Map(cameras.map((camera) => [camera.id, camera]));
 const productsById = new Map(PRODUCTS.map((product) => [product.id, product]));
 const CHAT_API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const TUTORIAL_STORAGE_KEY = 'provision_tutorial_hidden';
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -48,6 +49,13 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   const chatForm = byId('chat-form');
   const chatInput = byId('chat-input');
   const chatSend = byId('chat-send');
+  const tutorialDots = byId('tutorial-dots');
+  const tutorialCounter = byId('tutorial-counter');
+  const tutorialSlides = [...document.querySelectorAll('#tutorial-view .tutorial-slide')];
+  const tutorialHideNext = byId('tutorial-hide-next');
+  const tutorialSkip = byId('tutorial-skip');
+  const tutorialPrev = byId('tutorial-prev');
+  const tutorialNext = byId('tutorial-next');
   let filter = 'Semua';
   let selection;
   let catalogCard;
@@ -56,6 +64,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   let unmountSimulation;
   let chatInitialized = false;
   let chatPending = false;
+  let tutorialStep = 0;
   const chatHistory = [];
 
   function stopSimulation() {
@@ -67,7 +76,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     stopSimulation();
     panel.dataset.view = view;
     title.textContent = label;
-    for (const name of ['catalog', 'detail', 'help', 'chat']) byId(name + '-view').hidden = name !== view;
+    for (const name of ['catalog', 'detail', 'help', 'chat', 'tutorial']) byId(name + '-view').hidden = name !== view;
     simulation.hidden = view !== 'simulation';
     panel.classList.toggle('simulating', !simulation.hidden);
     if (view !== 'detail') preview?.hide();
@@ -441,10 +450,82 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     submitCashierQuestion(button.dataset.prompt);
   });
 
+  function setTutorialStep(step) {
+    const total = tutorialSlides.length;
+    tutorialStep = Math.max(0, Math.min(step, total - 1));
+    tutorialSlides.forEach((slide, index) => {
+      slide.hidden = index !== tutorialStep;
+    });
+    for (const dot of tutorialDots.children) {
+      const active = Number(dot.dataset.step) === tutorialStep;
+      dot.setAttribute('aria-selected', String(active));
+    }
+    tutorialCounter.textContent = `Langkah ${tutorialStep + 1} dari ${total}`;
+    tutorialPrev.hidden = tutorialStep === 0;
+    tutorialSkip.hidden = tutorialStep === total - 1;
+    tutorialNext.textContent = tutorialStep === total - 1 ? 'Mulai jelajah' : 'Lanjut';
+  }
+
+  function saveTutorialPreference() {
+    try {
+      if (tutorialHideNext.checked) localStorage.setItem(TUTORIAL_STORAGE_KEY, '1');
+      else localStorage.removeItem(TUTORIAL_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors in restricted browser modes.
+    }
+  }
+
+  function isTutorialHidden() {
+    try {
+      return localStorage.getItem(TUTORIAL_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function showTutorial(force = false) {
+    if (!force && isTutorialHidden()) return false;
+    tutorialHideNext.checked = isTutorialHidden();
+    setTutorialStep(0);
+    setView('tutorial', 'Panduan Showroom 3D');
+    tutorialNext.focus({ preventScroll: true });
+    return true;
+  }
+
+  function finishTutorial() {
+    saveTutorialPreference();
+    panel.close();
+  }
+
+  tutorialDots.addEventListener('click', (event) => {
+    const dot = event.target.closest('[data-step]');
+    if (!dot) return;
+    setTutorialStep(Number(dot.dataset.step));
+  });
+  tutorialPrev.addEventListener('click', () => setTutorialStep(tutorialStep - 1));
+  tutorialSkip.addEventListener('click', finishTutorial);
+  tutorialNext.addEventListener('click', () => {
+    if (tutorialStep < tutorialSlides.length - 1) setTutorialStep(tutorialStep + 1);
+    else finishTutorial();
+  });
+  tutorialHideNext.addEventListener('change', saveTutorialPreference);
+  byId('replay-tutorial').addEventListener('click', () => showTutorial(true));
+
+  panel.addEventListener('keydown', (event) => {
+    if (panel.dataset.view !== 'tutorial') return;
+    if (event.key === 'ArrowRight' && tutorialStep < tutorialSlides.length - 1) {
+      event.preventDefault();
+      setTutorialStep(tutorialStep + 1);
+    } else if (event.key === 'ArrowLeft' && tutorialStep > 0) {
+      event.preventDefault();
+      setTutorialStep(tutorialStep - 1);
+    }
+  });
+
   locate.addEventListener('click', () => {
     onLocate(selection);
     panel.close();
   });
 
-  return { showProduct, showCatalog, showCashier, renderPreview: (dt) => preview?.update(dt) };
+  return { showProduct, showCatalog, showCashier, showTutorial, renderPreview: (dt) => preview?.update(dt) };
 }

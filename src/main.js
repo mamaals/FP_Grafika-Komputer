@@ -227,6 +227,8 @@ function start() {
   resize();
 
   scene.updateMatrixWorld(true);
+  renderer.render(scene, camera);
+  ui.showTutorial(false);
   let previousTime = performance.now();
   let frame = 0;
   let renderOnResume = true;

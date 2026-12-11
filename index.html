@@ -243,6 +243,121 @@
         <div><dt><kbd>E</kbd> atau klik objek</dt><dd>Periksa kamera atau tanya kasir William di dekatmu.</dd></div>
         <div><dt><kbd>C</kbd></dt><dd>Buka katalog dari mana saja.</dd></div>
       </dl>
+      <div class="help-footer">
+        <button id="replay-tutorial" class="text-button" type="button">Buka tutorial singkat</button>
+      </div>
+    </div>
+
+    <div id="tutorial-view" hidden>
+      <div class="tutorial-progress">
+        <div id="tutorial-dots" class="tutorial-dots" role="tablist" aria-label="Langkah tutorial">
+          <button type="button" role="tab" data-step="0" aria-selected="true" aria-label="Langkah 1"></button>
+          <button type="button" role="tab" data-step="1" aria-selected="false" aria-label="Langkah 2"></button>
+          <button type="button" role="tab" data-step="2" aria-selected="false" aria-label="Langkah 3"></button>
+        </div>
+        <span id="tutorial-counter" class="tutorial-counter">Langkah 1 dari 3</span>
+      </div>
+
+      <div class="tutorial-slides">
+        <section class="tutorial-slide" data-slide="0">
+          <div class="tutorial-visual tutorial-visual-nav" aria-hidden="true">
+            <div class="tv-hud-top">
+              <span class="tv-badge">SHOWROOM 3D</span>
+              <span class="tv-pill">First person / Third person <kbd>V</kbd></span>
+            </div>
+            <div class="tv-reticle">
+              <svg viewBox="0 0 36 36" width="38" height="38" fill="none">
+                <path d="M10 14V10H14M22 10H26V14M26 22V26H22M14 26H10V22" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"></path>
+                <circle cx="18" cy="18" r="2" fill="currentColor"></circle>
+              </svg>
+            </div>
+            <div class="tv-controls-demo">
+              <div class="tv-wasd">
+                <span class="tv-key tv-key-w">W</span>
+                <span class="tv-key">A</span>
+                <span class="tv-key">S</span>
+                <span class="tv-key">D</span>
+              </div>
+              <div class="tv-drag-card">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M9 8l-4 4 4 4M15 8l4 4-4 4"></path>
+                </svg>
+                <span>Klik dan geser untuk melihat</span>
+              </div>
+              <div class="tv-shift-chip">
+                <kbd>Shift</kbd>
+                <span>Jalan cepat</span>
+              </div>
+            </div>
+          </div>
+          <div class="tutorial-copy">
+            <h3>Bergerak dan lihat sekeliling</h3>
+            <p>Gunakan <strong>W A S D</strong> untuk berjalan mengelilingi showroom, tahan <strong>Shift</strong> agar lebih cepat, serta <strong>klik dan geser</strong> untuk mengarahkan pandangan. Di layar sentuh, gunakan tombol panah dan geser layar. Sudut pandang <em>First person</em> atau <em>Third person</em> bisa diubah lewat ikon pengaturan atau tombol <strong>V</strong>.</p>
+          </div>
+        </section>
+
+        <section class="tutorial-slide" data-slide="1" hidden>
+          <div class="tutorial-visual tutorial-visual-catalog" aria-hidden="true">
+            <div class="tv-product-cards">
+              <div class="tv-product-card">
+                <img src="/camera-images/ezviz-h8c-4mp.webp" alt="" width="110" height="92" loading="lazy">
+                <span class="tv-prod-brand">EZVIZ</span>
+                <strong>H8c 2K+</strong>
+                <span class="tv-prod-tag">Model 3D + Simulasi</span>
+              </div>
+              <div class="tv-product-card">
+                <img src="/camera-images/imou-cruiser-sc-3mp.webp" alt="" width="110" height="92" loading="lazy">
+                <span class="tv-prod-brand">Imou</span>
+                <strong>Cruiser SC</strong>
+                <span class="tv-prod-tag">Etalase 3D</span>
+              </div>
+            </div>
+            <div class="tv-prompt-row">
+              <div class="tv-inspect-pill">
+                <kbd>E</kbd>
+                <span>Periksa kamera</span>
+              </div>
+              <div class="tv-catalog-pill">
+                <span>Katalog</span>
+                <kbd>C</kbd>
+              </div>
+            </div>
+          </div>
+          <div class="tutorial-copy">
+            <h3>Periksa etalase, katalog, dan simulasi</h3>
+            <p>Dekati kamera di etalase 3D lalu tekan <strong>E</strong> atau klik langsung untuk memutar model 3D, melihat spesifikasi, dan mencoba <strong>Simulasi kamera</strong>. Tekan <strong>C</strong> kapan saja untuk membuka katalog 34 kamera lengkap dengan filter merek, penempatan, dan urutan harga.</p>
+          </div>
+        </section>
+
+        <section class="tutorial-slide" data-slide="2" hidden>
+          <div class="tutorial-visual tutorial-visual-shots">
+            <figure class="tutorial-shot">
+              <img src="/tutorial/step3-approach-william.png" alt="Mendekati kasir William di tengah toko lalu menekan E" loading="lazy">
+              <figcaption>1. Dekati William dan tekan <kbd>E</kbd></figcaption>
+            </figure>
+            <figure class="tutorial-shot">
+              <img src="/tutorial/step3-chat-open.png" alt="Tampilan jendela chat kasir William dengan rekomendasi kamera" loading="lazy">
+              <figcaption>2. Tanya rekomendasi di chat</figcaption>
+            </figure>
+          </div>
+          <div class="tutorial-copy">
+            <h3>Tanya Kasir William di tengah toko</h3>
+            <p>Temui kasir <strong>William</strong> di tengah showroom lalu tekan <strong>E</strong> untuk menanyakan rekomendasi kamera sesuai budget, beda IP dan Analog, kapasitas microSD, atau lokasi etalase. Dari balasan kasir, klik <strong>Buka detail</strong> atau <strong>Lihat di toko</strong> untuk langsung menuju kameranya.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="tutorial-footer">
+        <label class="tutorial-remember">
+          <input id="tutorial-hide-next" type="checkbox">
+          <span>Jangan tampilkan lagi</span>
+        </label>
+        <div class="tutorial-actions">
+          <button id="tutorial-skip" class="text-button" type="button">Lewati</button>
+          <button id="tutorial-prev" class="tutorial-secondary" type="button" hidden>Sebelumnya</button>
+          <button id="tutorial-next" class="primary" type="button">Lanjut</button>
+        </div>
+      </div>
     </div>
 
     <div id="chat-view" hidden>
