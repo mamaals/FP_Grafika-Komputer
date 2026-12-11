@@ -17,7 +17,7 @@ function start() {
   renderer.toneMappingExposure = 1.13;
 
   let needsRender = true;
-  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance } = createWorld({
+  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, updateStorefrontReflection } = createWorld({
     onAssetReady: () => {
       renderer.shadowMap.needsUpdate = true;
       needsRender = true;
@@ -282,7 +282,7 @@ function start() {
       renderer.render(scene, camera);
       lastPosition.copy(camera.position);
       lastOrientation.copy(camera.quaternion);
-      needsRender = false;
+      needsRender = updateStorefrontReflection(renderer);
     }
   });
 }

@@ -1,6 +1,49 @@
 import * as T from 'three';
 import { STORE } from '../config.js';
 
+export function captureStorefrontReflection(renderer, scene, sky, glass, staticGroups) {
+  const type = renderer.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType;
+  const target = new T.WebGLCubeRenderTarget(128, { type });
+  const probe = new T.CubeCamera(0.08, 120, target);
+  probe.position.set(0, 1.79, STORE.front + 0.18);
+
+  // Capture static surroundings without freezing the player or the glass into its own reflection.
+  const hidden = scene.children.filter((object) =>
+    object.visible && object !== sky && !object.isLight && !staticGroups.includes(object));
+  const skyPosition = sky.position.clone();
+  const glassVisible = glass.visible;
+  const previousTarget = renderer.getRenderTarget();
+  const previousFace = renderer.getActiveCubeFace();
+  const previousMip = renderer.getActiveMipmapLevel();
+  const xrEnabled = renderer.xr.enabled;
+  const shadowAutoUpdate = renderer.shadowMap.autoUpdate;
+  const shadowNeedsUpdate = renderer.shadowMap.needsUpdate;
+
+  try {
+    for (const object of hidden) object.visible = false;
+    glass.visible = false;
+    sky.position.copy(probe.position);
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = false;
+    probe.update(renderer, scene);
+    glass.envMap = target.texture;
+    glass.needsUpdate = true;
+    return true;
+  } catch (error) {
+    target.dispose();
+    console.warn('Using procedural storefront reflections:', error);
+    return false;
+  } finally {
+    renderer.setRenderTarget(previousTarget, previousFace, previousMip);
+    renderer.xr.enabled = xrEnabled;
+    renderer.shadowMap.autoUpdate = shadowAutoUpdate;
+    renderer.shadowMap.needsUpdate = shadowNeedsUpdate;
+    sky.position.copy(skyPosition);
+    glass.visible = glassVisible;
+    for (const object of hidden) object.visible = true;
+  }
+}
+
 // A small HDR probe of the showroom, with the door and lamps in world directions.
 export function showroomReflection(fixtures) {
   const width = 256;

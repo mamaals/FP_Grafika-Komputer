@@ -1,6 +1,7 @@
 import * as T from 'three';
-import { COLORS } from '../config.js';
+import { COLORS, STORE } from '../config.js';
 import { canvasTexture, randomFrom, standard } from './geometry.js';
+import { asphaltMaterial, sidewalkMaterial } from './ground-textures.js';
 import { reflectFixturesOnFloor, showroomReflection } from './reflections.js';
 
 function repeatingTexture(width, height, repeatX, repeatY, draw, colorSpace = T.SRGBColorSpace) {
@@ -9,6 +10,45 @@ function repeatingTexture(width, height, repeatX, repeatY, draw, colorSpace = T.
   map.wrapS = map.wrapT = T.RepeatWrapping;
   map.repeat.set(repeatX, repeatY);
   return map;
+}
+
+const surfaceNoise = /* glsl */`
+  float surfaceHash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+
+  float surfaceNoise(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(surfaceHash(cell), surfaceHash(cell + vec2(1.0, 0.0)), f.x),
+      mix(surfaceHash(cell + vec2(0.0, 1.0)), surfaceHash(cell + 1.0), f.x),
+      f.y
+    );
+  }
+`;
+
+function addAsphaltWeathering(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vRoadAcross;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvRoadAcross = uv.y;');
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying float vRoadAcross;\n${surfaceNoise}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 road = vMapUv * vec2(0.34, 0.85);
+        float wear = surfaceNoise(road + vec2(6.4, 2.2));
+        float grit = surfaceNoise(road * 2.7 + vec2(3.1, 7.4));
+        float edgeDistance = min(vRoadAcross, 1.0 - vRoadAcross);
+        float shoulder = 1.0 - smoothstep(0.025, 0.105, edgeDistance);
+        diffuseColor.rgb *= mix(0.83, 1.17, 0.72 * wear + 0.28 * grit);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.135, 0.10), shoulder * grit * 0.18);
+      `);
+  };
 }
 
 function speckle(ctx, w, h, seed, count, size, alpha) {
@@ -71,6 +111,48 @@ function surface(color, repeatX, repeatY, seed, {
   return material;
 }
 
+function exteriorPlaster() {
+  const plaster = surface('#d9d0bf', 1, 1, 349, {
+    size: 384, patina: 0.11, grain: 0.12, roughness: 0.91, bump: 0.0045,
+  });
+  plaster.side = T.DoubleSide;
+  plaster.onBeforeCompile = (shader) => {
+    shader.uniforms.facadeTrim = { value: new T.Vector2(STORE.wallHeight, STORE.gate) };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPlasterPoint;\nvarying vec2 vPlasterPlane;')
+      .replace('#include <uv_vertex>', `#include <uv_vertex>
+        vPlasterPoint = (modelMatrix * vec4(position, 1.0)).xyz;
+        vec3 axis = abs(mat3(modelMatrix) * normal);
+        vPlasterPlane = axis.y > 0.8 ? vPlasterPoint.xz :
+          vec2(axis.x > axis.z ? vPlasterPoint.z : vPlasterPoint.x, vPlasterPoint.y);
+        vMapUv = vPlasterPlane * 0.70;
+        vBumpMapUv = vMapUv;
+      `);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vPlasterPoint;
+        varying vec2 vPlasterPlane;
+        uniform vec2 facadeTrim;
+        ${surfaceNoise}
+      `)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float height = vPlasterPoint.y;
+        float patches = surfaceNoise(vPlasterPlane * vec2(3.2, 4.6) + 8.3);
+        float splash = 1.0 - smoothstep(0.05, 0.33 + 0.23 * patches, height);
+        float pillar = step(facadeTrim.y - 0.42, vPlasterPoint.z);
+        float belowTrim = mix(facadeTrim.x, 2.42, pillar) - height;
+        float dripBand = smoothstep(0.0, 0.13, belowTrim) * (1.0 - smoothstep(0.24, 1.05, belowTrim));
+        float streaks = smoothstep(0.47, 0.87, surfaceNoise(vPlasterPlane * vec2(6.3, 0.38) + 12.6));
+        float weathering = splash * mix(0.13, 0.37, patches) + dripBand * streaks * 0.19;
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.53, 0.48, 0.40), weathering);
+      `)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor -= 0.12 * weathering;
+      `);
+  };
+  return plaster;
+}
+
 function ceramic(environment, fixtures) {
   const size = 768;
   const cell = size / 4;
@@ -116,7 +198,7 @@ function ceramic(environment, fixtures) {
   return material;
 }
 
-function paving(color, repeatX, repeatY, seed, { pavingSlabs = false } = {}) {
+function paving(color, repeatX, repeatY, seed) {
   const map = repeatingTexture(768, 384, repeatX, repeatY, (ctx, w, h) => {
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, w, h);
@@ -130,12 +212,6 @@ function paving(color, repeatX, repeatY, seed, { pavingSlabs = false } = {}) {
     for (const x of [0, w / 2, w]) {
       ctx.moveTo(x, 0);
       ctx.lineTo(x, h);
-    }
-    if (pavingSlabs) {
-      for (const y of [0, h / 2, h]) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-      }
     }
     ctx.stroke();
     ctx.strokeStyle = 'rgba(246,232,206,.22)';
@@ -201,6 +277,24 @@ function clearGlass(environment, opacity, roughness) {
   return glass;
 }
 
+function storefrontGlass(environment) {
+  const glass = clearGlass(environment, 0.025, 0.16);
+  glass.color.set('#e1eef0');
+  glass.envMapIntensity = 0.94;
+  glass.forceSinglePass = true;
+  glass.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float incidence = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+      float fresnel = 0.04 + 0.96 * pow(1.0 - incidence, 5.0);
+      diffuseColor.a = opacity + 0.66 * fresnel;
+      // Specular light already includes Fresnel. Convert it to straight alpha for compositing.
+      outgoingLight = totalSpecular / diffuseColor.a + diffuseColor.rgb * 0.16;
+      #include <opaque_fragment>
+    `);
+  };
+  return glass;
+}
+
 function cabinetContactShadow() {
   const map = canvasTexture(128, 128, (ctx, w, h) => {
     ctx.fillStyle = 'rgba(255,255,255,.036)';
@@ -227,13 +321,18 @@ export function createMaterials(fixtures) {
   const ceiling = surface('#d5d0c6', 3, 3, 23, { patina: 0.035, grain: 0.033 });
   ceiling.emissive.set('#a7a096');
   ceiling.emissiveIntensity = 0.40;
+
+  const asphalt = asphaltMaterial();
+  addAsphaltWeathering(asphalt);
+
   return {
     plaster: surface('#dbd3c1', 3, 1.3, 31, { patina: 0.075, grain: 0.06, bump: 0.006 }),
+    exteriorPlaster: exteriorPlaster(),
     ceiling,
     concrete: surface('#a19c8d', 7, 2, 46, { patina: 0.17, grain: 0.22 }),
     apron: paving('#aaa18f', 3, 1, 92),
-    sidewalk: paving('#b3ab99', 13, 1, 30, { pavingSlabs: true }),
-    asphalt: surface('#414242', 28, 2.7, 24, { size: 640, patina: 0.047, grain: 0.14, roughness: 0.98, bump: 0.011 }),
+    sidewalk: sidewalkMaterial(),
+    asphalt,
     roadPaint: wornPaint(),
     terrain: surface('#80895b', 25, 16, 62, { patina: 0.30 }),
     soil: surface('#776649', 4, 4, 92, { patina: 0.24 }),
@@ -250,7 +349,7 @@ export function createMaterials(fixtures) {
     blue: standard(COLORS.blue, { roughness: 0.57 }),
     white: standard('#ece6d9'),
     cabinetGlass: clearGlass(showroom, 0.115, 0.15),
-    storefrontGlass: clearGlass(outdoors, 0.155, 0.16),
+    storefrontGlass: storefrontGlass(outdoors),
     light: new T.MeshStandardMaterial({ color: '#fff9f0', emissive: '#fff6e9', emissiveIntensity: 2.3, roughness: 0.42 }),
   };
 }

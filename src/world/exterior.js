@@ -250,7 +250,7 @@ export function buildExterior(root, mat, obstacles, onAssetReady) {
   collisionBox(obstacles, -15.6, -2.5, 6.8, 5.3, 2.84);
   for (const side of [-1, 1]) {
     const x = side * 13.0;
-    box(root, mat.plaster, x, 0.34, 5.04, 11.6, 0.67, 0.22);
+    box(root, mat.exteriorPlaster, x, 0.34, 5.04, 11.6, 0.67, 0.22);
     box(root, mat.concrete, x, 0.67, 5.04, 11.65, 0.085, 0.29);
     box(root, mat.ink, x, 1.15, 5.04, 11.58, 0.046, 0.061);
     for (let i = 0; i < 39; i++) {
@@ -261,7 +261,7 @@ export function buildExterior(root, mat, obstacles, onAssetReady) {
     }
     collisionBox(obstacles, x, 5.04, 11.6, 0.23, 1.47);
     for (const dx of [-4.85, 0, 4.85]) {
-      box(root, mat.plaster, x + dx, 0.81, 5.04, 0.41, 1.62, 0.46);
+      box(root, mat.exteriorPlaster, x + dx, 0.81, 5.04, 0.41, 1.62, 0.46);
       box(root, mat.white, x + dx, 1.63, 5.04, 0.53, 0.15, 0.57);
     }
   }
@@ -290,8 +290,14 @@ export function buildExterior(root, mat, obstacles, onAssetReady) {
   shadeTrees.push([-4.8, 25.4, 8.6, 388, 'shade']);
 
   const baseUrl = import.meta.env?.BASE_URL || '/';
-  loadInstancedTrees(root, shadeTrees, baseUrl + 'textures/tree.glb', 'shade', onAssetReady);
-  loadInstancedTrees(root, pineTrees, baseUrl + 'textures/tree2.glb', 'pine', onAssetReady);
+  const treeGroups = [[shadeTrees, 'tree.glb', 'shade'], [pineTrees, 'tree2.glb', 'pine']];
+  let pendingTrees = treeGroups.length;
+  for (const [placements, file, species] of treeGroups) {
+    loadInstancedTrees(root, placements, `${baseUrl}textures/${file}`, species, () => {
+      pendingTrees--;
+      onAssetReady?.(pendingTrees === 0);
+    });
+  }
   grassPatch(root, -11.9, 6.26, 9.3, 2.5, 68);
   grassPatch(root, 12.8, 6.38, 10.9, 2.5, 82);
 

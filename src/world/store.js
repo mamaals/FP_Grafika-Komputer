@@ -6,6 +6,13 @@ import { partnersTexture, storefrontTexture, textTexture } from './signage.js';
 export const CEILING_FIXTURES = [[0.56, 29], [-3.9, 35], [-6.8, 38]].flatMap(([z, intensity]) =>
   [-3.88, 3.88].map((x) => ({ x, z, intensity })));
 
+function plasterFaces(mat, interiorFace) {
+  // BoxGeometry orders its faces +X, -X, +Y, -Y, +Z, -Z.
+  const faces = Array(6).fill(mat.exteriorPlaster);
+  faces[interiorFace] = mat.plaster;
+  return faces;
+}
+
 function buildRoof(root, mat) {
   const { width, front, back, wallHeight } = STORE;
   const middle = (front + back) / 2;
@@ -22,9 +29,7 @@ function buildRoof(root, mat) {
   const gableGeometry = new T.ShapeGeometry(gable);
   gableGeometry.rotateY(-Math.PI / 2);
   for (const side of [-1, 1]) {
-    const gableMesh = new T.Mesh(gableGeometry, mat.plaster);
-    gableMesh.material = mat.plaster.clone();
-    gableMesh.material.side = T.DoubleSide;
+    const gableMesh = new T.Mesh(gableGeometry, mat.exteriorPlaster);
     gableMesh.position.x = side * width / 2;
     gableMesh.castShadow = true;
     gableMesh.receiveShadow = true;
@@ -75,9 +80,10 @@ function buildRoof(root, mat) {
 function buildGlazing(root, mat, obstacles) {
   const { front, width, entryWidth } = STORE;
   const panelWidth = (width - entryWidth) / 2;
+  const frontPlaster = plasterFaces(mat, 5);
   for (const side of [-1, 1]) {
     const center = side * (entryWidth / 2 + panelWidth / 2);
-    box(root, mat.plaster, center, 0.29, front, panelWidth, 0.58, 0.26);
+    box(root, frontPlaster, center, 0.29, front, panelWidth, 0.58, 0.26);
     box(root, mat.ink, center, 0.58, front, panelWidth, 0.085, 0.30);
     pane(root, mat.storefrontGlass, center, 1.79, front, panelWidth, 2.42);
     for (let i = 0; i < 4; i++) {
@@ -101,7 +107,7 @@ function buildGlazing(root, mat, obstacles) {
   }
   const doorFrame = box(root, mat.ink, 0, 2.99, front, entryWidth, 0.13, 0.16);
   const threshold = box(root, mat.silver, 0, 0.058, front, entryWidth, 0.06, 0.43);
-  const header = box(root, mat.plaster, 0, 3.64, front, width, 1.16, 0.32);
+  const header = box(root, frontPlaster, 0, 3.64, front, width, 1.16, 0.32);
   sign(root, 0.63, 0.21, [2.28, 1.68, front + 0.06], textTexture('BUKA', '', { background: '#214b3e', align: 'center' }));
   return [doorFrame, threshold, header];
 }
@@ -156,7 +162,7 @@ function buildGate(root, mat, obstacles) {
   const { width, gate } = STORE;
   for (const side of [-1, 1]) {
     const pillarX = side * (width / 2 - 0.24);
-    box(root, mat.plaster, pillarX, 1.65, gate, 0.53, 3.31, 0.58);
+    box(root, mat.exteriorPlaster, pillarX, 1.65, gate, 0.53, 3.31, 0.58);
     box(root, mat.concrete, pillarX, 0.18, gate, 0.68, 0.34, 0.71);
     box(root, mat.white, pillarX, 2.49, gate, 0.62, 0.15, 0.65);
     const inner = 1.65;
@@ -193,11 +199,11 @@ export function buildStore(root, mat, obstacles) {
   const depth = front - back;
   const middle = (front + back) / 2;
   const floor = box(root, mat.tile, 0, -0.016, middle, width, 0.16, depth);
-  box(root, mat.plaster, 0, wallHeight / 2, back, width, wallHeight, 0.25);
+  box(root, plasterFaces(mat, 4), 0, wallHeight / 2, back, width, wallHeight, 0.25);
   collisionBox(obstacles, 0, back, width, 0.25);
   for (const side of [-1, 1]) {
     const x = side * width / 2;
-    box(root, mat.plaster, x, wallHeight / 2, middle, 0.25, wallHeight, depth);
+    box(root, plasterFaces(mat, side < 0 ? 0 : 1), x, wallHeight / 2, middle, 0.25, wallHeight, depth);
     box(root, mat.wood, x - side * 0.13, 0.13, middle, 0.036, 0.18, depth);
     box(root, mat.wood, x - side * 0.13, wallHeight - 0.21, middle, 0.032, 0.085, depth);
     collisionBox(obstacles, x, middle, 0.25, depth);
