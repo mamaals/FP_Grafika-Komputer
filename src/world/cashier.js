@@ -96,8 +96,8 @@ function createPhotoBlendedFaceTexture() {
       paintBaseSkin(ctx);
 
       // Crop William's real face cleanly from ref/william.jpeg (1024x681), excluding background.
-      const faceW = 224;
-      const faceH = 264;
+      const faceW = 330;
+      const faceH = 280;
       const temp = makeCanvas(faceW, faceH, (tctx) => {
         tctx.drawImage(photo, 430, 142, 102, 144, 0, 0, faceW, faceH);
 
@@ -475,7 +475,7 @@ export function createCashierNPC(scene, obstacles) {
   cranium.scale.set(0.096, 0.114, 0.098);
 
   // Subtle 3D nose contour & sculpted ears.
-  ellipsoid(head, skin, 0, -0.008, 0.096, 0.024, 0.028, 0.020, 14);
+  ellipsoid(head, skin, 0, -0.000, 0.000, 0.000, 0.000, 0.000, 0);
   for (const side of [-1, 1]) {
     const ear = ellipsoid(head, skin, side * 0.096, -0.004, -0.006, 0.022, 0.048, 0.026, 14);
     ear.rotation.y = side * -0.22;
