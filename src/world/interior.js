@@ -210,7 +210,7 @@ export function buildInterior(staticRoot, productsRoot, mat, obstacles) {
     displays.push(productStand(productsRoot, mat, product, { x, z, rotation: 0, height: 1.11, depth: backCabinetDepth }, marker));
   }
   box(staticRoot, mat.navy, 0.45, 3.02, -8.232, 6.91, 0.88, 0.05);
-  sign(staticRoot, 6.88, 0.85, [0.45, 3.02, -8.201], textTexture('PRO-VISION CCTV', 'KAMERA DEMO', { align: 'center' }));
+  sign(staticRoot, 6.88, 0.85, [0.45, 3.02, -8.201], textTexture('PRO-VISION CCTV', '', { align: 'center' }));
 
   const rug = standard('#263539', { roughness: 1 });
   box(staticRoot, rug, 0, 0.072, 2.32, 2.90, 0.015, 0.97, false);
