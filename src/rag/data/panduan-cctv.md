@@ -67,3 +67,7 @@ Lingkungan dan pengaturan yang tersedia di Simulasi kamera:
 
 ## Status Verifikasi Produk dan Harga Katalog
 Harga yang tercantum di katalog merupakan harga referensi. Sebanyak 32 produk telah terverifikasi dan memiliki preview model 3D yang dapat diputar. Produk AHD CAM A018 L dan AHD CAM A016 L belum terverifikasi merek dan datasheet resminya, sedangkan EZVIZ H6C 5 MP dan Imou Bullet 3 MP masih berstatus kandidat SKU sehingga spesifikasinya menunggu konfirmasi unit.
+
+## Kontak Penjual dan Pemesanan
+
+Jika pengunjung ingin menghubungi penjual, admin, atau CS Pro-Vision CCTV untuk pemesanan, pembelian unit, cek ketersediaan stok, konfirmasi harga final, atau konsultasi jadwal pemasangan, arahkan langsung ke WhatsApp resmi Pro-Vision CCTV di https://wa.me/628132766767 (nomor: 0813-2766-767). Showroom 3D ini berfungsi untuk melihat katalog dan simulasi kamera, sedangkan transaksi pembelian dan konfirmasi stok dilayani melalui WhatsApp penjual tersebut.

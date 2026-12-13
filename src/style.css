@@ -1569,6 +1569,21 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   overflow-wrap: anywhere;
 }
 
+.chat-link {
+  color: #0f7a3a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chat-link:hover {
+  color: #0b5d2b;
+}
+
+.chat-bubble-user .chat-link {
+  color: #ffd166;
+}
+
 .chat-recs {
   display: flex;
   flex-direction: column;

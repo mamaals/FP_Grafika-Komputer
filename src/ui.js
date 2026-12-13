@@ -21,6 +21,39 @@ function element(tag, content, className) {
   return node;
 }
 
+const CHAT_LINK_PATTERN = /(https?:\/\/[^\s<>()]+|\bwa\.me\/[^\s<>()]+)/gi;
+
+function renderChatText(container, text) {
+  let lastIndex = 0;
+  for (const match of text.matchAll(CHAT_LINK_PATTERN)) {
+    const rawUrl = match[0];
+    const start = match.index;
+    const cleanedUrl = rawUrl.replace(/[.,;:!?]+$/, '');
+    const trailing = rawUrl.slice(cleanedUrl.length);
+
+    if (start > lastIndex) {
+      container.append(document.createTextNode(text.slice(lastIndex, start)));
+    }
+
+    const link = document.createElement('a');
+    link.className = 'chat-link';
+    link.href = /^https?:\/\//i.test(cleanedUrl) ? cleanedUrl : 'https://' + cleanedUrl;
+    link.textContent = cleanedUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    container.append(link);
+
+    if (trailing) {
+      container.append(document.createTextNode(trailing));
+    }
+    lastIndex = start + rawUrl.length;
+  }
+
+  if (lastIndex < text.length) {
+    container.append(document.createTextNode(text.slice(lastIndex)));
+  }
+}
+
 export function createUI({ onPause, onLocate, hasDisplay }) {
   const panel = byId('panel');
   const list = byId('product-list');
@@ -336,7 +369,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     const author = element('span', role === 'user' ? 'Anda' : 'William', 'chat-author');
     const body = document.createElement('p');
     body.className = 'chat-text';
-    body.textContent = text;
+    renderChatText(body, text);
     item.append(author, body);
 
     const validProducts = recommendedIds
@@ -402,7 +435,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
         'Halo! Saya William, asisten Pro-Vision CCTV. Silakan tanyakan rekomendasi kamera sesuai budget, perbedaan tipe IP/Analog, kapasitas microSD, atau lokasi etalase di showroom 3D ini.',
       );
     }
-    setView('chat', 'Asisten');
+    setView('chat', 'Asisten William');
     chatInput.focus({ preventScroll: true });
     scrollChatToBottom();
   }
