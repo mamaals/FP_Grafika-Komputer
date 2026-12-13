@@ -316,7 +316,6 @@ export function buildExterior(root, mat, obstacles, onAssetReady) {
     const shift = i * 0.30;
     wire(root, cable, [-35, 8.18 - shift, 8.6], [-8.32, 8.72 - shift, 8.32], 0.66);
     wire(root, cable, [-8.32, 8.72 - shift, 8.32], [22.3, 9.32 - shift, 8.15], 0.76);
-    wire(root, cable, [22.3, 9.32 - shift, 8.15], [56, 9.64 - shift, 7.8], 0.76);
   }
   beam(root, cable, [-8.32, 7.83, 8.32], [-5.73, 4.15, 3.06], 0.021);
 }
