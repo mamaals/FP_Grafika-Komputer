@@ -175,7 +175,7 @@ function nameTagTexture() {
     ctx.fillText('WILLIAM', 38, 56);
     ctx.fillStyle = '#a8bcc8';
     ctx.font = '600 20px monospace';
-    ctx.fillText('KASIR CCTV', 38, 86);
+    ctx.fillText('ASISTEN', 38, 86);
   });
 }
 
@@ -592,7 +592,7 @@ export function createCashierNPC(scene, obstacles) {
 
   return {
     name: 'William',
-    role: 'Kasir Pro-Vision',
+    role: 'Asisten',
     root,
     target,
     icon,

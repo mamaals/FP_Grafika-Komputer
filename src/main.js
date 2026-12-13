@@ -256,7 +256,7 @@ function start() {
         inspect.hidden = !target;
         crosshair.classList.toggle('active', Boolean(target));
         if (target?.type === 'cashier') {
-          inspectLabel.textContent = 'Tanya kasir';
+          inspectLabel.textContent = 'Tanya asisten';
           inspectProduct.textContent = cashier.name + ' / ' + cashier.role;
         } else if (target?.type === 'product') {
           inspectLabel.textContent = 'Periksa kamera';

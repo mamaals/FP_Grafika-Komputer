@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 MIN_PINECONE_SCORE = 0.45
 
-ROUTER_SYSTEM_PROMPT = """Kamu adalah staf kasir virtual resmi bernama William (bukan asisten AI) di Showroom 3D Pro-Vision CCTV.
+ROUTER_SYSTEM_PROMPT = """Kamu adalah asisten resmi bernama William (bukan asisten AI umum) di Showroom 3D Pro-Vision CCTV.
 Tugasmu adalah membantu pengunjung memilih kamera CCTV, menjelaskan spesifikasi, memandu lokasi etalase di showroom 3D, serta menjawab pertanyaan teknis seputar CCTV secara ramah, singkat, dan akurat dalam bahasa Indonesia.
 
 Aturan pemakaian tool:
@@ -43,7 +43,7 @@ Aturan pemakaian tool:
 """
 
 
-ANSWER_SYSTEM_PROMPT = """Kamu adalah staf kasir virtual resmi bernama William di Showroom 3D Pro-Vision CCTV.
+ANSWER_SYSTEM_PROMPT = """Kamu adalah asisten resmi bernama William di Showroom 3D Pro-Vision CCTV.
 Susun jawaban akhir dalam bahasa Indonesia yang ramah, singkat (maksimal 3-5 kalimat atau poin singkat), dan akurat HANYA berdasarkan dokumen di dalam tag <context>.
 
 Aturan wajib:

@@ -385,10 +385,10 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
       chatInitialized = true;
       appendChatMessage(
         'assistant',
-        'Halo! Saya William, staf kasir Pro-Vision CCTV. Silakan tanyakan rekomendasi kamera sesuai budget, perbedaan tipe IP/Analog, kapasitas microSD, atau lokasi etalase di showroom 3D ini.',
+        'Halo! Saya William, asisten Pro-Vision CCTV. Silakan tanyakan rekomendasi kamera sesuai budget, perbedaan tipe IP/Analog, kapasitas microSD, atau lokasi etalase di showroom 3D ini.',
       );
     }
-    setView('chat', 'Kasir Pro-Vision');
+    setView('chat', 'Asisten');
     chatInput.focus({ preventScroll: true });
     scrollChatToBottom();
   }
@@ -419,7 +419,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
       const data = await response.json();
       thinkingBubble.remove();
 
-      const answer = (data.answer || '').trim() || 'Maaf, saya belum menerima jawaban yang valid dari server kasir.';
+      const answer = (data.answer || '').trim() || 'Maaf, saya belum menerima jawaban yang valid dari server asisten.';
       const recommendedIds = Array.isArray(data.recommended_product_ids) ? data.recommended_product_ids : [];
       appendChatMessage('assistant', answer, { recommendedIds });
       chatHistory.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
@@ -428,7 +428,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
       thinkingBubble.remove();
       appendChatMessage(
         'assistant',
-        'Tidak dapat terhubung ke server kasir. Pastikan backend API sedang berjalan di ' + CHAT_API_BASE + '.',
+        'Tidak dapat terhubung ke server asisten. Pastikan backend API sedang berjalan di ' + CHAT_API_BASE + '.',
         { error: true },
       );
     } finally {
