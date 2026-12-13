@@ -119,6 +119,39 @@
     </div>
   </main>
 
+  <div id="tutorial-spotlight" class="tutorial-spotlight" role="dialog" aria-modal="true" aria-labelledby="spotlight-title" hidden>
+    <div id="spotlight-backdrop" class="spotlight-backdrop" aria-hidden="true"></div>
+    <div id="spotlight-ring" class="spotlight-ring" aria-hidden="true"></div>
+    <div id="spotlight-card" class="spotlight-card" data-placement="bottom">
+      <div class="tutorial-progress">
+        <div id="spotlight-dots" class="tutorial-dots" role="tablist" aria-label="Langkah tutorial">
+          <button type="button" role="tab" data-step="0" aria-selected="true" aria-label="Langkah 1"></button>
+          <button type="button" role="tab" data-step="1" aria-selected="false" aria-label="Langkah 2"></button>
+          <button type="button" role="tab" data-step="2" aria-selected="false" aria-label="Langkah 3"></button>
+          <button type="button" role="tab" data-step="3" aria-selected="false" aria-label="Langkah 4"></button>
+          <button type="button" role="tab" data-step="4" aria-selected="false" aria-label="Langkah 5"></button>
+          <button type="button" role="tab" data-step="5" aria-selected="false" aria-label="Langkah 6"></button>
+        </div>
+        <span id="spotlight-counter" class="tutorial-counter">Langkah 1 dari 6</span>
+      </div>
+      <div class="tutorial-copy">
+        <h3 id="spotlight-title"></h3>
+        <p id="spotlight-text"></p>
+      </div>
+      <div class="spotlight-footer">
+        <label class="tutorial-remember">
+          <input id="spotlight-hide-next" type="checkbox">
+          <span>Jangan tampilkan lagi</span>
+        </label>
+        <div class="tutorial-actions">
+          <button id="spotlight-skip" class="text-button" type="button">Lewati</button>
+          <button id="spotlight-prev" class="tutorial-secondary" type="button" hidden>Sebelumnya</button>
+          <button id="spotlight-next" class="primary" type="button">Lanjut</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <dialog id="panel" aria-labelledby="panel-title">
     <div class="panel-header">
       <h2 id="panel-title" tabindex="-1">Katalog kamera</h2>
@@ -264,54 +297,15 @@
           <button type="button" role="tab" data-step="0" aria-selected="true" aria-label="Langkah 1"></button>
           <button type="button" role="tab" data-step="1" aria-selected="false" aria-label="Langkah 2"></button>
           <button type="button" role="tab" data-step="2" aria-selected="false" aria-label="Langkah 3"></button>
+          <button type="button" role="tab" data-step="3" aria-selected="false" aria-label="Langkah 4"></button>
+          <button type="button" role="tab" data-step="4" aria-selected="false" aria-label="Langkah 5"></button>
+          <button type="button" role="tab" data-step="5" aria-selected="false" aria-label="Langkah 6"></button>
         </div>
-        <span id="tutorial-counter" class="tutorial-counter">Langkah 1 dari 3</span>
+        <span id="tutorial-counter" class="tutorial-counter">Langkah 1 dari 6</span>
       </div>
 
       <div class="tutorial-slides">
-        <section class="tutorial-slide" data-slide="0">
-          <div class="tutorial-visual tutorial-visual-overview">
-            <img src="/tutorial/step1-overview.png" alt="Tampilan awal Showroom 3D Pro-Vision CCTV dengan penanda tombol Kontrol, Pengaturan, Katalog, dan Masuk toko" width="1280" height="720" loading="eager">
-            <svg class="tutorial-callout-svg" viewBox="0 0 1280 720" aria-hidden="true">
-              <defs>
-                <filter id="callout-shadow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#09121a" flood-opacity="0.72"></feDropShadow>
-                </filter>
-              </defs>
-              <g filter="url(#callout-shadow)">
-                <!-- 1. Kontrol -->
-                <ellipse cx="1003" cy="46" rx="60" ry="30" fill="none" stroke="#ff7a45" stroke-width="6"></ellipse>
-                <line x1="972" y1="74" x2="885" y2="128" stroke="#ff7a45" stroke-width="4" stroke-linecap="round"></line>
-                <rect x="772" y="114" width="136" height="40" rx="8" fill="#101a22" stroke="#ff7a45" stroke-width="3"></rect>
-                <text x="840" y="140" text-anchor="middle" fill="#fbf9f4" font-family="Chakra Petch, sans-serif" font-size="21" font-weight="700">1. Kontrol</text>
-
-                <!-- 2. Settings (Pengaturan POV) -->
-                <circle cx="1085" cy="46" r="31" fill="none" stroke="#ffd166" stroke-width="6"></circle>
-                <line x1="1085" y1="77" x2="1085" y2="178" stroke="#ffd166" stroke-width="4" stroke-linecap="round"></line>
-                <rect x="974" y="176" width="222" height="42" rx="8" fill="#101a22" stroke="#ffd166" stroke-width="3"></rect>
-                <text x="1085" y="203" text-anchor="middle" fill="#fbf9f4" font-family="Chakra Petch, sans-serif" font-size="20" font-weight="700">2. Settings (POV)</text>
-
-                <!-- 3. Katalog -->
-                <ellipse cx="1186" cy="46" rx="79" ry="30" fill="none" stroke="#ff7a45" stroke-width="6"></ellipse>
-                <line x1="1205" y1="76" x2="1205" y2="120" stroke="#ff7a45" stroke-width="4" stroke-linecap="round"></line>
-                <rect x="1128" y="114" width="138" height="40" rx="8" fill="#101a22" stroke="#ff7a45" stroke-width="3"></rect>
-                <text x="1197" y="140" text-anchor="middle" fill="#fbf9f4" font-family="Chakra Petch, sans-serif" font-size="21" font-weight="700">3. Katalog</text>
-
-                <!-- 4. Masuk toko -->
-                <ellipse cx="118" cy="647" rx="76" ry="30" fill="none" stroke="#ff7a45" stroke-width="6"></ellipse>
-                <line x1="118" y1="617" x2="118" y2="554" stroke="#ff7a45" stroke-width="4" stroke-linecap="round"></line>
-                <rect x="34" y="514" width="168" height="42" rx="8" fill="#101a22" stroke="#ff7a45" stroke-width="3"></rect>
-                <text x="118" y="541" text-anchor="middle" fill="#fbf9f4" font-family="Chakra Petch, sans-serif" font-size="21" font-weight="700">4. Masuk toko</text>
-              </g>
-            </svg>
-          </div>
-          <div class="tutorial-copy">
-            <h3>Kenali tombol utama dan navigasi</h3>
-            <p>Klik <strong>Kontrol</strong> (1) untuk membuka panduan tombol gerak (<strong>W A S D</strong>, <strong>Shift</strong>, dan klik &amp; geser), lalu klik ikon <strong>Settings</strong> (2) untuk mengganti sudut pandang <em>First person</em> atau <em>Third person</em>. Gunakan <strong>Katalog</strong> (3) atau tekan <strong>Masuk toko</strong> (4) untuk langsung menjelajah ke dalam showroom 3D.</p>
-          </div>
-        </section>
-
-        <section class="tutorial-slide" data-slide="1" hidden>
+        <section class="tutorial-slide" data-slide="4">
           <div class="tutorial-visual tutorial-visual-catalog" aria-hidden="true">
             <div class="tv-product-cards">
               <div class="tv-product-card">
@@ -339,12 +333,12 @@
             </div>
           </div>
           <div class="tutorial-copy">
-            <h3>Periksa etalase, katalog, dan simulasi</h3>
-            <p>Dekati kamera di etalase 3D lalu tekan <strong>E</strong> atau klik langsung untuk memutar model 3D, melihat spesifikasi, dan mencoba <strong>Simulasi kamera</strong>. Tekan <strong>C</strong> kapan saja untuk membuka katalog 34 kamera lengkap dengan filter merek, penempatan, dan urutan harga.</p>
+            <h3>Periksa etalase, model 3D, dan simulasi</h3>
+            <p>Dekati kamera di etalase 3D lalu tekan <strong>E</strong> atau klik langsung untuk memutar model 3D, memeriksa spesifikasi, dan mencoba <strong>Simulasi kamera</strong> secara langsung.</p>
           </div>
         </section>
 
-        <section class="tutorial-slide" data-slide="2" hidden>
+        <section class="tutorial-slide" data-slide="5" hidden>
           <div class="tutorial-visual tutorial-visual-shots">
             <figure class="tutorial-shot">
               <img src="/tutorial/step3-approach-william.png" alt="Mendekati asisten William di tengah toko lalu menekan E" loading="lazy">

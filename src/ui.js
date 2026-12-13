@@ -56,6 +56,18 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   const tutorialSkip = byId('tutorial-skip');
   const tutorialPrev = byId('tutorial-prev');
   const tutorialNext = byId('tutorial-next');
+  const spotlight = byId('tutorial-spotlight');
+  const spotlightBackdrop = byId('spotlight-backdrop');
+  const spotlightRing = byId('spotlight-ring');
+  const spotlightCard = byId('spotlight-card');
+  const spotlightDots = byId('spotlight-dots');
+  const spotlightCounter = byId('spotlight-counter');
+  const spotlightTitle = byId('spotlight-title');
+  const spotlightText = byId('spotlight-text');
+  const spotlightHideNext = byId('spotlight-hide-next');
+  const spotlightSkip = byId('spotlight-skip');
+  const spotlightPrev = byId('spotlight-prev');
+  const spotlightNext = byId('spotlight-next');
   let filter = 'Semua';
   let selection;
   let catalogCard;
@@ -65,6 +77,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
   let chatInitialized = false;
   let chatPending = false;
   let tutorialStep = 0;
+  let tutorialTransitioning = false;
   const chatHistory = [];
 
   function stopSimulation() {
@@ -74,6 +87,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
 
   function setView(view, label) {
     stopSimulation();
+    if (view !== 'tutorial') spotlight.hidden = true;
     panel.dataset.view = view;
     title.textContent = label;
     for (const name of ['catalog', 'detail', 'help', 'chat', 'tutorial']) byId(name + '-view').hidden = name !== view;
@@ -308,7 +322,7 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     simulation.hidden = true;
     panel.classList.remove('simulating');
     preview?.hide();
-    onPause(false);
+    if (!tutorialTransitioning) onPause(false);
   });
   function scrollChatToBottom() {
     chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -450,20 +464,205 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
     submitCashierQuestion(button.dataset.prompt);
   });
 
-  function setTutorialStep(step) {
-    const total = tutorialSlides.length;
-    tutorialStep = Math.max(0, Math.min(step, total - 1));
-    tutorialSlides.forEach((slide, index) => {
-      slide.hidden = index !== tutorialStep;
-    });
-    for (const dot of tutorialDots.children) {
-      const active = Number(dot.dataset.step) === tutorialStep;
+  const SPOTLIGHT_STEPS = [
+    {
+      targetId: 'help',
+      tone: 'accent',
+      shape: 'pill',
+      placement: 'bottom',
+      title: 'Tombol Kontrol',
+      text: 'Klik Kontrol di kanan atas kapan saja untuk melihat panduan gerak: W A S D untuk berjalan, Shift untuk bergerak lebih cepat, dan klik lalu geser layar untuk melihat sekeliling.',
+    },
+    {
+      targetId: 'settings-toggle',
+      tone: 'gold',
+      shape: 'circle',
+      placement: 'bottom',
+      title: 'Pengaturan Sudut Pandang (Settings)',
+      text: 'Klik ikon Settings untuk mengganti sudut pandang kamera antara First person dan Third person sesuai kenyamananmu saat berkeliling.',
+    },
+    {
+      targetId: 'catalog',
+      tone: 'accent',
+      shape: 'pill',
+      placement: 'bottom',
+      title: 'Buka Katalog Kamera',
+      text: 'Klik Katalog atau tekan C kapan saja untuk menelusuri seluruh produk CCTV, mencari model, menyaring merek dan penempatan, serta mengurutkan harga.',
+    },
+    {
+      targetId: 'enter',
+      fallbackId: 'return',
+      tone: 'accent',
+      shape: 'pill',
+      placement: 'top',
+      title: 'Masuk ke Showroom 3D',
+      text: 'Klik Masuk toko di kiri bawah untuk langsung masuk ke dalam ruangan showroom 3D dan melihat etalase kamera secara dekat.',
+      fallbackTitle: 'Tombol Tampak depan',
+      fallbackText: 'Saat berada di dalam showroom, klik Tampak depan di kiri bawah kapan saja untuk kembali ke tampilan depan toko.',
+    },
+  ];
+  const TOTAL_TUTORIAL_STEPS = SPOTLIGHT_STEPS.length + tutorialSlides.length;
+
+  function buildPillCutoutClipPath(left, top, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    const arcPoints = [];
+    const corners = [
+      { cx: left + r, cy: top + r, start: Math.PI, end: Math.PI * 1.5 },
+      { cx: left + width - r, cy: top + r, start: Math.PI * 1.5, end: Math.PI * 2 },
+      { cx: left + width - r, cy: top + height - r, start: 0, end: Math.PI * 0.5 },
+      { cx: left + r, cy: top + height - r, start: Math.PI * 0.5, end: Math.PI },
+    ];
+    const segments = 8;
+    for (const corner of corners) {
+      for (let i = 0; i <= segments; i += 1) {
+        const angle = corner.start + ((corner.end - corner.start) * i) / segments;
+        const x = (corner.cx + Math.cos(angle) * r).toFixed(1);
+        const y = (corner.cy + Math.sin(angle) * r).toFixed(1);
+        arcPoints.push(`${x}px ${y}px`);
+      }
+    }
+    arcPoints.push(arcPoints[0]);
+    return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${arcPoints.join(', ')})`;
+  }
+
+  function resolveSpotlightTarget(config) {
+    const primary = byId(config.targetId);
+    if (primary && !primary.hidden && primary.offsetParent !== null) {
+      return { element: primary, usedFallback: false };
+    }
+    if (config.fallbackId) {
+      const fallback = byId(config.fallbackId);
+      if (fallback && !fallback.hidden && fallback.offsetParent !== null) {
+        return { element: fallback, usedFallback: true };
+      }
+    }
+    return { element: null, usedFallback: false };
+  }
+
+  function positionSpotlight(config) {
+    const { element: targetEl, usedFallback } = resolveSpotlightTarget(config);
+    spotlightTitle.textContent = usedFallback && config.fallbackTitle ? config.fallbackTitle : config.title;
+    spotlightText.textContent = usedFallback && config.fallbackText ? config.fallbackText : config.text;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const cardWidth = spotlightCard.offsetWidth || Math.min(400, vw - 24);
+    const cardHeight = spotlightCard.offsetHeight || 200;
+
+    if (!targetEl) {
+      spotlightBackdrop.style.clipPath = '';
+      spotlightRing.hidden = true;
+      spotlightCard.dataset.placement = 'bottom';
+      spotlightCard.style.left = `${Math.max(12, (vw - cardWidth) / 2)}px`;
+      spotlightCard.style.top = `${Math.max(12, (vh - cardHeight) / 2)}px`;
+      spotlightCard.style.setProperty('--arrow-x', '50%');
+      return;
+    }
+
+    const rect = targetEl.getBoundingClientRect();
+    let ringLeft;
+    let ringTop;
+    let ringWidth;
+    let ringHeight;
+    let radius;
+
+    if (config.shape === 'circle') {
+      const diameter = Math.max(rect.width, rect.height) + 18;
+      ringWidth = diameter;
+      ringHeight = diameter;
+      ringLeft = rect.left + rect.width / 2 - diameter / 2;
+      ringTop = rect.top + rect.height / 2 - diameter / 2;
+      radius = diameter / 2;
+    } else {
+      const padX = 12;
+      const padY = 8;
+      ringLeft = rect.left - padX;
+      ringTop = rect.top - padY;
+      ringWidth = rect.width + padX * 2;
+      ringHeight = rect.height + padY * 2;
+      radius = ringHeight / 2;
+    }
+
+    spotlightRing.hidden = false;
+    spotlightRing.dataset.tone = config.tone || 'accent';
+    spotlightRing.style.left = `${ringLeft}px`;
+    spotlightRing.style.top = `${ringTop}px`;
+    spotlightRing.style.width = `${ringWidth}px`;
+    spotlightRing.style.height = `${ringHeight}px`;
+    spotlightBackdrop.style.clipPath = buildPillCutoutClipPath(ringLeft, ringTop, ringWidth, ringHeight, radius);
+
+    const targetCenterX = ringLeft + ringWidth / 2;
+    const margin = 12;
+    const gap = 16;
+    let placement = config.placement || 'bottom';
+    let cardTop = placement === 'top' ? ringTop - cardHeight - gap : ringTop + ringHeight + gap;
+
+    if (placement === 'bottom' && cardTop + cardHeight > vh - margin) {
+      placement = 'top';
+      cardTop = ringTop - cardHeight - gap;
+    } else if (placement === 'top' && cardTop < margin) {
+      placement = 'bottom';
+      cardTop = ringTop + ringHeight + gap;
+    }
+
+    const cardLeft = Math.max(margin, Math.min(targetCenterX - cardWidth / 2, vw - cardWidth - margin));
+    cardTop = Math.max(margin, Math.min(cardTop, vh - cardHeight - margin));
+    const arrowX = Math.max(24, Math.min(targetCenterX - cardLeft, cardWidth - 24));
+
+    spotlightCard.dataset.placement = placement;
+    spotlightCard.style.left = `${cardLeft}px`;
+    spotlightCard.style.top = `${cardTop}px`;
+    spotlightCard.style.setProperty('--arrow-x', `${arrowX}px`);
+  }
+
+  function syncTutorialDots(container, step) {
+    for (const dot of container.children) {
+      const active = Number(dot.dataset.step) === step;
       dot.setAttribute('aria-selected', String(active));
     }
-    tutorialCounter.textContent = `Langkah ${tutorialStep + 1} dari ${total}`;
-    tutorialPrev.hidden = tutorialStep === 0;
-    tutorialSkip.hidden = tutorialStep === total - 1;
-    tutorialNext.textContent = tutorialStep === total - 1 ? 'Mulai jelajah' : 'Lanjut';
+  }
+
+  function syncTutorialPreferenceCheckboxes(checked) {
+    tutorialHideNext.checked = checked;
+    spotlightHideNext.checked = checked;
+  }
+
+  function setTutorialStep(step) {
+    tutorialStep = Math.max(0, Math.min(step, TOTAL_TUTORIAL_STEPS - 1));
+    const isSpotlight = tutorialStep < SPOTLIGHT_STEPS.length;
+
+    if (isSpotlight) {
+      if (panel.open) {
+        tutorialTransitioning = true;
+        panel.close();
+        tutorialTransitioning = false;
+      }
+      onPause(true);
+      spotlight.hidden = false;
+      syncTutorialDots(spotlightDots, tutorialStep);
+      spotlightCounter.textContent = `Langkah ${tutorialStep + 1} dari ${TOTAL_TUTORIAL_STEPS}`;
+      spotlightPrev.hidden = tutorialStep === 0;
+      spotlightSkip.hidden = false;
+      spotlightNext.textContent = 'Lanjut';
+      positionSpotlight(SPOTLIGHT_STEPS[tutorialStep]);
+      spotlightNext.focus({ preventScroll: true });
+      return;
+    }
+
+    spotlight.hidden = true;
+    const activeSlide = String(tutorialStep);
+    for (const slide of tutorialSlides) {
+      slide.hidden = slide.dataset.slide !== activeSlide;
+    }
+    syncTutorialDots(tutorialDots, tutorialStep);
+    tutorialCounter.textContent = `Langkah ${tutorialStep + 1} dari ${TOTAL_TUTORIAL_STEPS}`;
+    tutorialPrev.hidden = false;
+    tutorialSkip.hidden = tutorialStep === TOTAL_TUTORIAL_STEPS - 1;
+    tutorialNext.textContent = tutorialStep === TOTAL_TUTORIAL_STEPS - 1 ? 'Mulai jelajah' : 'Lanjut';
+    if (!panel.open || panel.dataset.view !== 'tutorial') {
+      setView('tutorial', 'Panduan Showroom 3D');
+    }
+    tutorialNext.focus({ preventScroll: true });
   }
 
   function saveTutorialPreference() {
@@ -485,35 +684,71 @@ export function createUI({ onPause, onLocate, hasDisplay }) {
 
   function showTutorial(force = false) {
     if (!force && isTutorialHidden()) return false;
-    tutorialHideNext.checked = isTutorialHidden();
+    syncTutorialPreferenceCheckboxes(isTutorialHidden());
     setTutorialStep(0);
-    setView('tutorial', 'Panduan Showroom 3D');
-    tutorialNext.focus({ preventScroll: true });
     return true;
   }
 
   function finishTutorial() {
     saveTutorialPreference();
-    panel.close();
+    spotlight.hidden = true;
+    if (panel.open) {
+      panel.close();
+    } else {
+      onPause(false);
+    }
   }
 
-  tutorialDots.addEventListener('click', (event) => {
+  function handleDotClick(event) {
     const dot = event.target.closest('[data-step]');
     if (!dot) return;
     setTutorialStep(Number(dot.dataset.step));
-  });
+  }
+
+  tutorialDots.addEventListener('click', handleDotClick);
+  spotlightDots.addEventListener('click', handleDotClick);
   tutorialPrev.addEventListener('click', () => setTutorialStep(tutorialStep - 1));
+  spotlightPrev.addEventListener('click', () => setTutorialStep(tutorialStep - 1));
   tutorialSkip.addEventListener('click', finishTutorial);
+  spotlightSkip.addEventListener('click', finishTutorial);
   tutorialNext.addEventListener('click', () => {
-    if (tutorialStep < tutorialSlides.length - 1) setTutorialStep(tutorialStep + 1);
+    if (tutorialStep < TOTAL_TUTORIAL_STEPS - 1) setTutorialStep(tutorialStep + 1);
     else finishTutorial();
   });
-  tutorialHideNext.addEventListener('change', saveTutorialPreference);
+  spotlightNext.addEventListener('click', () => setTutorialStep(tutorialStep + 1));
+  tutorialHideNext.addEventListener('change', () => {
+    syncTutorialPreferenceCheckboxes(tutorialHideNext.checked);
+    saveTutorialPreference();
+  });
+  spotlightHideNext.addEventListener('change', () => {
+    syncTutorialPreferenceCheckboxes(spotlightHideNext.checked);
+    saveTutorialPreference();
+  });
   byId('replay-tutorial').addEventListener('click', () => showTutorial(true));
+
+  window.addEventListener('resize', () => {
+    if (!spotlight.hidden && tutorialStep < SPOTLIGHT_STEPS.length) {
+      positionSpotlight(SPOTLIGHT_STEPS[tutorialStep]);
+    }
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (spotlight.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      finishTutorial();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setTutorialStep(tutorialStep + 1);
+    } else if (event.key === 'ArrowLeft' && tutorialStep > 0) {
+      event.preventDefault();
+      setTutorialStep(tutorialStep - 1);
+    }
+  });
 
   panel.addEventListener('keydown', (event) => {
     if (panel.dataset.view !== 'tutorial') return;
-    if (event.key === 'ArrowRight' && tutorialStep < tutorialSlides.length - 1) {
+    if (event.key === 'ArrowRight' && tutorialStep < TOTAL_TUTORIAL_STEPS - 1) {
       event.preventDefault();
       setTutorialStep(tutorialStep + 1);
     } else if (event.key === 'ArrowLeft' && tutorialStep > 0) {
