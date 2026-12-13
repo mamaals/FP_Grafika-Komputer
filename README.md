@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Buka URL yang tampil di terminal. Untuk menguji build produksi, jalankan `npm run build` lalu `npm run preview`.
+Buka URL yang tampil di terminal. Halaman toko ada di `/`, showroom 3D di `/showroom/`, dan `/showroom/?view=catalog` langsung membuka katalog. Untuk menguji build produksi, jalankan `npm run build` lalu `npm run preview`.
 
 ## Kontrol
 
@@ -31,6 +31,7 @@ Katalog berisi 34 kamera dan dapat dicari berdasarkan merek atau model serta dis
 
 | File | Bagian yang bisa diubah |
 | --- | --- |
+| `index.html`, `src/landing.css`, dan `public/brand/` | Profil toko, kontak, tampilan homepage, logo, dan gambar showroom |
 | `src/config.js` | Dimensi utama toko dan titik awal pemain |
 | `src/products.js` | Kamera, varian, dimensi, dan rujukan spek resmi. Harga opsional lewat atribut `price`. |
 | `src/world/store.js` | Fasad, kaca, atap, pagar, dan kanopi |

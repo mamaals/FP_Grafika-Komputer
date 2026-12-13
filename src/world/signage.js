@@ -1,4 +1,5 @@
-import { canvasTexture } from './geometry.js';
+import * as T from 'three';
+import { canvasTexture, mesh } from './geometry.js';
 
 export function paintCamera(ctx, x, y, size, color) {
   ctx.save();
@@ -20,66 +21,35 @@ export function paintCamera(ctx, x, y, size, color) {
   ctx.restore();
 }
 
-export function storefrontTexture() {
-  return canvasTexture(2048, 320, (ctx, w, h) => {
-    const gradient = ctx.createLinearGradient(0, 0, w, h);
-    gradient.addColorStop(0, '#16293e');
-    gradient.addColorStop(0.66, '#15466f');
-    gradient.addColorStop(1, '#102136');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#3d79a3';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 10; i++) {
-      ctx.beginPath();
-      ctx.moveTo(1050 + i * 55, h);
-      ctx.lineTo(1290 + i * 53, 115);
-      ctx.lineTo(w, 115);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#eaf0eb';
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(414, 0);
-    ctx.lineTo(370, h);
-    ctx.lineTo(0, h);
-    ctx.fill();
-    paintCamera(ctx, 155, 30, 150, '#143555');
-    ctx.fillStyle = '#143555';
-    ctx.font = 'bold 31px Arial';
-    ctx.fillText('PRO-VISION', 145, 225, 205);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 116px Arial';
-    ctx.fillText('PRO-VISION CCTV', 440, 164, 1000);
-    ctx.fillStyle = '#d9eaf1';
-    ctx.font = '46px Arial';
-    ctx.fillText('Solusi Keamanan Terpercaya & Berkualitas', 440, 244, 1000);
-    ctx.fillStyle = '#8ed8ec';
-    ctx.font = 'bold 32px Arial';
-    ctx.fillText('IP & ANALOG', 1510, 151, 360);
-    ctx.fillText('INSTALASI CCTV', 1510, 204, 360);
-    ctx.fillRect(405, 293, 1465, 8);
-  });
+// Pixel corners of each sign in storefront-photo.webp, clockwise from top left.
+const BANNER_CORNERS = [[9, 523], [1579, 546], [1599, 756], [1, 736]];
+const PARTNERS_CORNERS = [[690, 298], [1561, 306], [1585, 510], [685, 490]];
+
+function photoSign(parent, position, width, height, texture, corners) {
+  const [topLeft, topRight, bottomRight, bottomLeft] = corners;
+  const geometry = new T.PlaneGeometry(width, height, 24, 8);
+  const uv = geometry.getAttribute('uv');
+  const lerp = T.MathUtils.lerp;
+
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i);
+    const v = 1 - uv.getY(i);
+    const x = lerp(lerp(topLeft[0], topRight[0], u), lerp(bottomLeft[0], bottomRight[0], u), v);
+    const y = lerp(lerp(topLeft[1], topRight[1], u), lerp(bottomLeft[1], bottomRight[1], u), v);
+    uv.setXY(i, x / 1600, 1 - y / 1200);
+  }
+
+  const material = new T.MeshBasicMaterial({ map: texture, toneMapped: false });
+  mesh(parent, geometry, material, ...position, false);
 }
 
-export function partnersTexture() {
-  return canvasTexture(1120, 288, (ctx, w, h) => {
-    ctx.fillStyle = '#f3eee4';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#1684bd';
-    ctx.fillRect(0, 0, 560, 238);
-    ctx.fillStyle = '#c02f36';
-    ctx.fillRect(560, 0, 560, 238);
-    ctx.fillStyle = '#f8f4ed';
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 90px Arial';
-    ctx.fillText('HiLook', 280, 147);
-    ctx.font = 'italic 900 76px Arial';
-    ctx.fillText('HIKVISION', 836, 147);
-    ctx.font = 'bold 23px Arial';
-    ctx.fillStyle = '#812d32';
-    ctx.fillText('PRO-VISION BY PJM CCTV', 560, 272);
-  });
+export function addStorefrontSigns(parent, { width, gate }, onAssetReady) {
+  const url = `${import.meta.env.BASE_URL}brand/storefront-photo.webp`;
+  const texture = new T.TextureLoader().load(url, () => onAssetReady?.());
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.anisotropy = 8;
+  photoSign(parent, [0, 2.99, gate + 0.331], width + 0.05, 1.08, texture, BANNER_CORNERS);
+  photoSign(parent, [2.43, 4.43, gate + 0.187], 8.1, 1.43, texture, PARTNERS_CORNERS);
 }
 
 export function textTexture(title, subtitle = '', { background = '#19334c', accent = '#bce3eb', align = 'left' } = {}) {

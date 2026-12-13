@@ -1,4 +1,5 @@
 import { CATEGORY_ORDER, PRODUCTS } from './products.js';
+import { formatPrice, productPhoto } from './catalog-display.js';
 import { ProductPreview } from './preview.js';
 import { hasCameraModel } from './world/cameras.js';
 import { cameras } from './simulation/cameras.ts';
@@ -6,9 +7,7 @@ import { mountCctvDemo } from './simulation/ui.ts';
 import './simulation/style.css';
 
 export const byId = (id) => document.getElementById(id);
-const formatPrice = (price) => 'Rp' + price.toLocaleString('id-ID');
 const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-const productPhoto = (product) => import.meta.env.BASE_URL + 'camera-images/' + product.id + '.webp';
 const camerasById = new Map(cameras.map((camera) => [camera.id, camera]));
 const productsById = new Map(PRODUCTS.map((product) => [product.id, product]));
 const CHAT_API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');

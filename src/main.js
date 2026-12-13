@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { START, STORE } from './config.js';
 import { Player } from './player.js';
+import { PRODUCTS } from './products.js';
 import { byId, createUI } from './ui.js';
 import { createWorld } from './world/index.js';
 import './style.css';
@@ -243,7 +244,12 @@ function start() {
   scene.updateMatrixWorld(true);
   renderer.compile(scene, camera);
   renderer.render(scene, camera);
-  if (!new URLSearchParams(window.location.search).has('notutorial')) {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('view') === 'catalog') {
+    const linkedProduct = PRODUCTS.find(({ id }) => id === params.get('product'));
+    if (linkedProduct) ui.showProduct(linkedProduct);
+    else ui.showCatalog();
+  } else if (!params.has('notutorial')) {
     ui.showTutorial(false);
   }
   let previousTime = performance.now();

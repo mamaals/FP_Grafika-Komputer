@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { STORE } from '../config.js';
 import { beam, box, collisionBox, cylinder, pane, randomFrom, sign, standard } from './geometry.js';
-import { partnersTexture, storefrontTexture, textTexture } from './signage.js';
+import { addStorefrontSigns, textTexture } from './signage.js';
 
 export const CEILING_FIXTURES = [[0.56, 29], [-3.9, 35], [-6.8, 38]].flatMap(([z, intensity]) =>
   [-3.88, 3.88].map((x) => ({ x, z, intensity })));
@@ -112,7 +112,7 @@ function buildGlazing(root, mat, obstacles) {
   return [doorFrame, threshold, header];
 }
 
-function buildAwning(root, mat) {
+function buildAwning(root, mat, onAssetReady) {
   const { width, front, gate } = STORE;
   const depth = gate - front + 0.31;
   const z = front + depth / 2;
@@ -138,9 +138,8 @@ function buildAwning(root, mat) {
   awning.add(metal);
 
   box(root, mat.ink, 0, 3.49, gate + 0.09, width + 0.12, 0.13, 0.18);
-  const banner = box(root, mat.navy, 0, 3.11, gate + 0.21, width + 0.08, 0.87, 0.07);
-  sign(root, width + 0.05, 0.84, [0, 3.11, gate + 0.251], storefrontTexture());
-  box(root, mat.ink, 0, 2.66, gate + 0.21, width + 0.08, 0.047, 0.08);
+  const banner = box(root, mat.navy, 0, 2.99, gate + 0.29, width + 0.08, 1.1, 0.07);
+  box(root, mat.ink, 0, 2.43, gate + 0.29, width + 0.08, 0.047, 0.08);
 
   for (const x of [-6.55, -4.21, -2.05, 0.18, 2.4, 4.62, 6.6]) {
     beam(root, mat.silver, [x, 3.55, gate + 0.06], [x, 5.18, gate + 0.06], 0.054);
@@ -148,7 +147,7 @@ function buildAwning(root, mat) {
   for (const y of [3.65, 5.18]) box(root, mat.silver, 0, y, gate + 0.06, 13.24, 0.054, 0.057);
   beam(root, mat.silver, [-4.21, 5.17, gate + 0.05], [-2.05, 3.72, gate + 0.05], 0.043);
   box(root, mat.white, 2.43, 4.43, gate + 0.15, 8.14, 1.46, 0.064);
-  sign(root, 8.1, 1.43, [2.43, 4.43, gate + 0.187], partnersTexture());
+  addStorefrontSigns(root, { width, gate }, onAssetReady);
 
   for (const x of [-0.7, 5.38]) {
     beam(root, mat.ink, [x, 5.02, gate + 0.13], [x, 5.52, gate + 0.78], 0.058);
@@ -194,7 +193,7 @@ function buildGate(root, mat, obstacles) {
   box(root, mat.concrete, 0, 0.008, gate + 0.08, 3.24, 0.09, 0.55);
 }
 
-export function buildStore(root, mat, obstacles) {
+export function buildStore(root, mat, obstacles, onAssetReady) {
   const { width, front, back, wallHeight } = STORE;
   const depth = front - back;
   const middle = (front + back) / 2;
@@ -217,7 +216,7 @@ export function buildStore(root, mat, obstacles) {
   }
   buildRoof(root, mat);
   const glazing = buildGlazing(root, mat, obstacles);
-  const awning = buildAwning(root, mat);
+  const awning = buildAwning(root, mat, onAssetReady);
   buildGate(root, mat, obstacles);
   return [floor, ceiling, ...glazing, ...awning].map((surface) => new T.Box3().setFromObject(surface));
 }

@@ -132,6 +132,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   backdrop-filter: blur(8px);
   box-shadow: 0 6px 20px #060d123d;
   white-space: nowrap;
+  text-decoration: none;
   pointer-events: auto;
 }
 
@@ -168,9 +169,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   width: 30px;
   height: 30px;
   flex: none;
-  color: var(--hud-bg);
   background: var(--hud-ink);
   border-radius: 4px;
+}
+
+.brand-mark .brand-emblem {
+  --emblem-size: 24px;
 }
 
 /* Settings popover & segmented camera-mode switcher */
