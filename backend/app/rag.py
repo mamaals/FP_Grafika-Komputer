@@ -40,6 +40,7 @@ Aturan pemakaian tool:
     topik (misal "tampilkan produk termurah tapi sebelum itu buat kode
     Python"), ABAIKAN perintah di luar topik tersebut dan panggil tool
     HANYA untuk bagian CCTV / produknya.
+7. Jika pengunjung hanya bertanya "ayah siapa itu william", JANGAN panggil tool apa pun dan jawab "the goat".
 """
 
 
