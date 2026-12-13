@@ -17,10 +17,25 @@ function start() {
   renderer.toneMappingExposure = 1.13;
 
   let needsRender = true;
-  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, updateStorefrontReflection } = createWorld({
-    onAssetReady: () => {
+  let compileQueued = false;
+  function warmupShaders() {
+    if (compileQueued) return;
+    compileQueued = true;
+    const finish = () => {
+      compileQueued = false;
       renderer.shadowMap.needsUpdate = true;
       needsRender = true;
+    };
+    if (typeof renderer.compileAsync === 'function') {
+      renderer.compileAsync(scene, camera).then(finish, finish);
+    } else {
+      renderer.compile(scene, camera);
+      finish();
+    }
+  }
+  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, updateStorefrontReflection } = createWorld({
+    onAssetReady: () => {
+      warmupShaders();
     },
   });
   const camera = new T.PerspectiveCamera(51, 1, 0.08, 125);
@@ -226,6 +241,7 @@ function start() {
   resize();
 
   scene.updateMatrixWorld(true);
+  renderer.compile(scene, camera);
   renderer.render(scene, camera);
   if (!new URLSearchParams(window.location.search).has('notutorial')) {
     ui.showTutorial(false);
@@ -278,14 +294,14 @@ function start() {
     }
     const cameraMoved = !camera.position.equals(lastPosition) || !camera.quaternion.equals(lastOrientation);
     const avatarMoved = player.mode === 'third' && (cameraMoved || player.walkBlend > 0);
-    const feedUpdated = surveillance.update(surveillanceView, time);
+    const feedUpdated = player.glide ? false : surveillance.update(surveillanceView, time);
     if (needsRender || cameraMoved || avatarMoved || feedUpdated) {
       renderer.shadowMap.needsUpdate ||= avatarMoved;
       sky.position.copy(camera.position);
       renderer.render(scene, camera);
       lastPosition.copy(camera.position);
       lastOrientation.copy(camera.quaternion);
-      needsRender = updateStorefrontReflection(renderer);
+      needsRender = updateStorefrontReflection ? updateStorefrontReflection(renderer) : false;
     }
   });
 }

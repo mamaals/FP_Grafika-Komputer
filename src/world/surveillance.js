@@ -5,9 +5,11 @@ import { createCameraModel } from './cameras.js';
 import { box, pane, canvasTexture, sign } from './geometry.js';
 
 const ceiling = STORE.wallHeight - 0.15;
-const tileWidth = 320;
-const tileHeight = 180;
-const captureInterval = 50;
+const tileWidth = 256;
+const tileHeight = 144;
+const captureInterval = 250;
+const maxActiveDistance = 12.5;
+const maxActiveZ = STORE.front + 1.2;
 const indoorModel = PRODUCTS.find(({ id }) => id === 'hilook-thc-t120-pc');
 const outdoorModel = PRODUCTS.find(({ id }) => id === 'ezviz-h8c-4mp');
 const channels = [
@@ -68,7 +70,7 @@ function channelLabels() {
 export function buildSurveillance(root, mat, x, y, z) {
   const cameras = channels.map((channel) => installCamera(root, channel));
   const atlas = new T.WebGLRenderTarget(tileWidth * 2, tileHeight * 2, {
-    type: T.HalfFloatType,
+    type: T.UnsignedByteType,
     colorSpace: T.LinearSRGBColorSpace,
   });
   atlas.scissorTest = true;
@@ -92,7 +94,14 @@ export function buildSurveillance(root, mat, x, y, z) {
   let currentChannel = 0;
 
   function update({ renderer, scene, sky, viewer, avatar, markers }, time) {
-    if (time < nextCapture || viewer.position.z <= z || viewer.position.distanceToSquared(screenPosition) > 18 ** 2) return false;
+    if (
+      time < nextCapture ||
+      viewer.position.z <= z ||
+      viewer.position.z > maxActiveZ ||
+      viewer.position.distanceToSquared(screenPosition) > maxActiveDistance ** 2
+    ) {
+      return false;
+    }
     viewProjection.multiplyMatrices(viewer.projectionMatrix, viewer.matrixWorldInverse);
     if (!frustum.setFromProjectionMatrix(viewProjection).intersectsObject(video)) return false;
 

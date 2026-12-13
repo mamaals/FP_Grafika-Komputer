@@ -4,6 +4,7 @@ import { buildExterior, buildSky } from './exterior.js';
 import { createCashierNPC } from './cashier.js';
 import { buildInterior } from './interior.js';
 import { createMaterials } from './materials.js';
+import { captureStorefrontReflection } from './reflections.js';
 import { buildStore, CEILING_FIXTURES } from './store.js';
 
 function batchStatic(root) {
@@ -69,10 +70,22 @@ export function createWorld({ onAssetReady } = {}) {
   lightWorld(scene);
   const obstacles = [];
   const materials = createMaterials(CEILING_FIXTURES);
-  buildExterior(exterior, materials, obstacles, onAssetReady);
+  let storefrontReflectionPending = true;
+  function handleExteriorReady(allTreesReady) {
+    if (allTreesReady) storefrontReflectionPending = true;
+    onAssetReady?.();
+  }
+  function updateStorefrontReflection(renderer) {
+    if (!storefrontReflectionPending) return false;
+    storefrontReflectionPending = false;
+    captureStorefrontReflection(renderer, scene, sky, materials.storefrontGlass, [exterior, store]);
+    return true;
+  }
+
+  buildExterior(exterior, materials, obstacles, handleExteriorReady);
   const cameraSurfaces = buildStore(store, materials, obstacles);
   const { displays, surveillance } = buildInterior(furniture, products, materials, obstacles);
   for (const root of [exterior, store, furniture, products]) batchStatic(root);
   const cashier = createCashierNPC(scene, obstacles, onAssetReady);
-  return { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance };
+  return { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, updateStorefrontReflection };
 }

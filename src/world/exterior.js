@@ -197,28 +197,36 @@ function loadInstancedTrees(root, placements, url, species, onAssetReady) {
 
       const dummy = new T.Object3D();
       const instanceMatrix = new T.Matrix4();
+      const nearPlacements = placements.filter(([x, z]) => Math.abs(x) < 13 && z > -2 && z < 12);
+      const farPlacements = placements.filter(([x, z]) => !(Math.abs(x) < 13 && z > -2 && z < 12));
 
-      for (const sourceMesh of meshes) {
-        const instanced = new T.InstancedMesh(sourceMesh.geometry, sourceMesh.material, placements.length);
-        instanced.castShadow = true;
-        instanced.receiveShadow = true;
+      const addGroup = (groupPlacements, castShadow) => {
+        if (!groupPlacements.length) return;
+        for (const sourceMesh of meshes) {
+          const instanced = new T.InstancedMesh(sourceMesh.geometry, sourceMesh.material, groupPlacements.length);
+          instanced.castShadow = castShadow;
+          instanced.receiveShadow = false;
 
-        placements.forEach(([x, z, height, seed], index) => {
-          const random = randomFrom(seed);
-          const scale = height / modelHeight;
-          const groundY = height < 2 ? 0.44 : 0;
-          dummy.position.set(x, groundY - baseY * scale, z);
-          dummy.rotation.set((random() - 0.5) * 0.04, random() * Math.PI * 2, (random() - 0.5) * 0.04);
-          dummy.scale.setScalar(scale);
-          dummy.updateMatrix();
-          instanceMatrix.multiplyMatrices(dummy.matrix, sourceMesh.matrixWorld);
-          instanced.setMatrixAt(index, instanceMatrix);
-        });
+          groupPlacements.forEach(([x, z, height, seed], index) => {
+            const random = randomFrom(seed);
+            const scale = height / modelHeight;
+            const groundY = height < 2 ? 0.44 : 0;
+            dummy.position.set(x, groundY - baseY * scale, z);
+            dummy.rotation.set((random() - 0.5) * 0.04, random() * Math.PI * 2, (random() - 0.5) * 0.04);
+            dummy.scale.setScalar(scale);
+            dummy.updateMatrix();
+            instanceMatrix.multiplyMatrices(dummy.matrix, sourceMesh.matrixWorld);
+            instanced.setMatrixAt(index, instanceMatrix);
+          });
 
-        instanced.instanceMatrix.needsUpdate = true;
-        instanced.computeBoundingSphere();
-        root.add(instanced);
-      }
+          instanced.instanceMatrix.needsUpdate = true;
+          instanced.computeBoundingSphere();
+          root.add(instanced);
+        }
+      };
+
+      addGroup(nearPlacements, true);
+      addGroup(farPlacements, false);
 
       onAssetReady?.();
     },
