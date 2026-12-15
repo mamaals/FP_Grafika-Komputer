@@ -1,3 +1,4 @@
+import { addPlayerContactShadow } from './contact-shadow.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildExterior, buildSky } from './exterior.js';
@@ -70,6 +71,10 @@ export function createWorld({ onAssetReady } = {}) {
   lightWorld(scene);
   const obstacles = [];
   const materials = createMaterials(CEILING_FIXTURES);
+  const { terrain, asphalt, roadPaint, sidewalk, concrete, apron, tile } = materials;
+  const playerContactShadow = addPlayerContactShadow([
+    terrain, asphalt, roadPaint, sidewalk, concrete, apron, tile,
+  ]);
   let storefrontReflectionPending = true;
   function handleExteriorReady(allTreesReady) {
     if (allTreesReady) storefrontReflectionPending = true;
@@ -87,5 +92,5 @@ export function createWorld({ onAssetReady } = {}) {
   const { displays, surveillance } = buildInterior(furniture, products, materials, obstacles);
   for (const root of [exterior, store, furniture, products]) batchStatic(root);
   const cashier = createCashierNPC(scene, obstacles, onAssetReady);
-  return { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, vegetation, updateStorefrontReflection };
+  return { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, vegetation, playerContactShadow, updateStorefrontReflection };
 }

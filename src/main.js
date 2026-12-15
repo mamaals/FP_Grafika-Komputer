@@ -34,7 +34,7 @@ function start() {
       finish();
     }
   }
-  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, vegetation, updateStorefrontReflection } = createWorld({
+  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, vegetation, playerContactShadow, updateStorefrontReflection } = createWorld({
     onAssetReady: () => {
       warmupShaders();
     },
@@ -164,7 +164,6 @@ function start() {
 
   function setMode(mode) {
     player.setMode(mode);
-    renderer.shadowMap.needsUpdate = true;
     needsRender = true;
     byId('first').setAttribute('aria-pressed', String(mode === 'first'));
     byId('third').setAttribute('aria-pressed', String(mode === 'third'));
@@ -261,7 +260,6 @@ function start() {
   }
   let previousTime = performance.now();
   let frame = 0;
-  let nextAvatarShadow = 0;
   let renderOnResume = true;
   renderer.setAnimationLoop((time) => {
     const dt = Math.max(0, Math.min((time - previousTime) / 1000, 0.05));
@@ -272,6 +270,7 @@ function start() {
       return;
     }
     player.update(dt);
+    playerContactShadow.copy(player.position);
     const { x: px, z: pz } = player.position;
     const insideNow = Math.abs(px) < STORE.width / 2 && pz < STORE.front && pz > STORE.back;
     if (insideNow) {
@@ -312,10 +311,6 @@ function start() {
       surveillanceView, time, dt, player.walkBlend > 0.05, insideNow && !player.glide,
     );
     if (needsRender || cameraMoved || avatarMoved || feedUpdated) {
-      if (avatarMoved && time >= nextAvatarShadow) {
-        renderer.shadowMap.needsUpdate = true;
-        nextAvatarShadow = time + 80;
-      }
       sky.position.copy(camera.position);
       renderer.render(scene, camera);
       lastPosition.copy(camera.position);

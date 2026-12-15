@@ -118,6 +118,9 @@ function createFallbackAvatar() {
 export function createAvatar() {
   const root = new T.Group();
   const fallback = createFallbackAvatar();
+  fallback.root.traverse((part) => {
+    part.castShadow = false;
+  });
   root.add(fallback.root);
   let requested = false;
   let changed = false;
@@ -149,8 +152,8 @@ export function createAvatar() {
       model.position.y = -bounds.min.y * scale;
       scene.traverse((part) => {
         if (!part.isMesh) return;
-        part.castShadow = true;
-        // The throttled shadow map can otherwise project an older pose onto the current one.
+        // The floor draws the moving contact shadow without another shadow-map pass.
+        part.castShadow = false;
         part.receiveShadow = false;
         part.frustumCulled = false;
 
