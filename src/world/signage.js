@@ -71,8 +71,8 @@ export function addStorefrontSigns(parent, { width, gate }, texture) {
   texture.anisotropy = 8;
   // Match the 0.62 m left trim of the fascia backing board so the left pillar remains cleanly exposed for CCTV DEPAN.
   const bannerTrimLeft = 0.62;
-  const bannerWidth = width + 0.05 - bannerTrimLeft;
-  photoSign(parent, [bannerTrimLeft / 2, 2.99, gate + 0.331], bannerWidth, 1.08, texture, BANNER_CORNERS);
+  const bannerWidth = width + 0.05 - bannerTrimLeft * 2;
+  photoSign(parent, [0, 2.99, gate + 0.331], bannerWidth, 1.08, texture, BANNER_CORNERS);
   photoSign(parent, [2.43, 4.43, gate + 0.187], 8.1, 1.43, texture, PARTNERS_CORNERS);
 }
 

@@ -139,8 +139,8 @@ function buildAwning(root, mat, storefrontTexture) {
 
   // Trim 0.62 m off the left end of the fascia board so the left concrete pillar sits exposed beside the banner for CCTV DEPAN (zero Z-fighting with the pillar cap).
   const bannerTrimLeft = 0.62;
-  const bannerWidth = width + 0.08 - bannerTrimLeft;
-  const bannerCenterX = bannerTrimLeft / 2;
+  const bannerWidth = width + 0.08 - bannerTrimLeft * 2;
+  const bannerCenterX = 0;
   // Span the black awning beam cleanly between the inner faces of both gate pillars so it never clips through them.
   const beamSpan = width - 1.01;
   box(root, mat.ink, 0, 3.49, gate + 0.09, beamSpan, 0.13, 0.18);
