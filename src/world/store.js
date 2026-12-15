@@ -137,9 +137,15 @@ function buildAwning(root, mat, onAssetReady) {
   metal.receiveShadow = true;
   awning.add(metal);
 
-  box(root, mat.ink, 0, 3.49, gate + 0.09, width + 0.12, 0.13, 0.18);
-  const banner = box(root, mat.navy, 0, 2.99, gate + 0.29, width + 0.08, 1.1, 0.07);
-  box(root, mat.ink, 0, 2.43, gate + 0.29, width + 0.08, 0.047, 0.08);
+  // Trim 0.62 m off the left end of the fascia board so the left concrete pillar sits exposed beside the banner for CCTV DEPAN (zero Z-fighting with the pillar cap).
+  const bannerTrimLeft = 0.62;
+  const bannerWidth = width + 0.08 - bannerTrimLeft;
+  const bannerCenterX = bannerTrimLeft / 2;
+  // Span the black awning beam cleanly between the inner faces of both gate pillars so it never clips through them.
+  const beamSpan = width - 1.01;
+  box(root, mat.ink, 0, 3.49, gate + 0.09, beamSpan, 0.13, 0.18);
+  const banner = box(root, mat.navy, bannerCenterX, 2.99, gate + 0.29, bannerWidth, 1.1, 0.07);
+  box(root, mat.ink, bannerCenterX, 2.43, gate + 0.29, bannerWidth, 0.047, 0.08);
 
   for (const x of [-6.55, -4.21, -2.05, 0.18, 2.4, 4.62, 6.6]) {
     beam(root, mat.silver, [x, 3.55, gate + 0.06], [x, 5.18, gate + 0.06], 0.054);
@@ -161,7 +167,7 @@ function buildGate(root, mat, obstacles) {
   const { width, gate } = STORE;
   for (const side of [-1, 1]) {
     const pillarX = side * (width / 2 - 0.24);
-    box(root, mat.exteriorPlaster, pillarX, 1.65, gate, 0.53, 3.31, 0.58);
+    box(root, mat.exteriorPlaster, pillarX, 1.745, gate, 0.53, 3.50, 0.58);
     box(root, mat.concrete, pillarX, 0.18, gate, 0.68, 0.34, 0.71);
     box(root, mat.white, pillarX, 2.49, gate, 0.62, 0.15, 0.65);
     const inner = 1.65;

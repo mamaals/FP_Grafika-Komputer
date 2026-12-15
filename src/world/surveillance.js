@@ -13,7 +13,7 @@ const maxActiveZ = STORE.front + 1.2;
 const indoorModel = PRODUCTS.find(({ id }) => id === 'hilook-thc-t120-pc');
 const outdoorModel = PRODUCTS.find(({ id }) => id === 'ezviz-h8c-4mp');
 const channels = [
-  { label: 'DEPAN', mount: [-6.47, 3.25, STORE.gate + 0.29], lookAt: [-0.7, 0.65, 11.6], fov: 60, model: outdoorModel, wallMounted: true },
+  { label: 'DEPAN', mount: [-6.56, 3.16, STORE.gate + 0.29], lookAt: [-0.7, 0.65, 11.6], fov: 60, model: outdoorModel, wallMounted: true },
   { label: 'PINTU', mount: [6.42, ceiling, STORE.front - 1.87], lookAt: [0.15, 0.68, 3.35], fov: 49, model: indoorModel },
   { label: 'LORONG', mount: [6.46, ceiling, STORE.back + 0.45], lookAt: [-1.55, 0.90, -0.95], fov: 60, model: indoorModel },
   { label: 'KASIR', mount: [-6.43, ceiling, STORE.back + 0.49], lookAt: [-1.5, 1.0, -3.05], fov: 55, model: indoorModel },
@@ -32,6 +32,7 @@ function installCamera(root, { label, model, mount, lookAt, fov, wallMounted = f
   const panHead = wallMounted ? housing.getObjectByName('Kepala pan-tilt') : housing;
   panHead.rotation.y = Math.atan2(heading.x, heading.z);
   root.add(housing);
+  housing.updateMatrixWorld(true);
 
   const camera = new T.PerspectiveCamera(fov, tileWidth / tileHeight, 0.055, 112);
   camera.name = `CCTV ${label} view`;
