@@ -1,6 +1,6 @@
 import { CATALOG_PRODUCTS } from './catalog-products.js';
 
-export const CATEGORY_ORDER = ['Semua', 'Indoor', 'Outdoor', 'Belum pasti'];
+export const CATEGORY_ORDER = ['Semua', 'Indoor', 'Outdoor'];
 
 export const DISPLAY_PRODUCTS = [
   {

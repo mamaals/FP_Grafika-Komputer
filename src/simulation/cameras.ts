@@ -36,9 +36,8 @@ function preset(name: string, scenario: Scenario, body: CameraBody, video: Video
 
 const analog = { wdr: 45, minLux: 0.02 }
 const lowLight = { wdr: 45, minLux: 0.01 }
-const unverified = { previewFps: true, note: 'Hardware specs are unverified. This feed uses generic simulation settings.' }
 
-// Source: Spesifikasi_Lengkap_34_Kamera_CCTV.xlsx, Kamera and Detail spek.
+// Source: Spesifikasi_Lengkap_34_Kamera_CCTV.xlsx (verified catalog subset).
 export const cameras: readonly CameraPreset[] = [
   preset('EZVIZ H1C', 'indoor', 'compact', hd, [2.8, 2.2, 91, 50], cmos('1/3'), ir(10), { minLux: 0.5, previewFps: true }),
   ezvizC6n,
@@ -64,9 +63,6 @@ export const cameras: readonly CameraPreset[] = [
   }),
   preset('IMOU Ranger 2 3MP', 'indoor', 'pan-tilt', mp3, [3.6, 2, 83, 46], cmos('1/2.8'), ir(10), {
     pan: [-177, 178], tilt: [-5, 80], note: 'The simulator estimates the aperture at F/2.0.',
-  }),
-  preset('IMOU Bullet 3MP', 'indoor', 'bullet', [2304, 1296, 20], [2.8, 2, 100, 54], cmos('1/3.2'), ir(30), {
-    note: 'Uses the outdoor Bullet 2C reference with an estimated F/2.0 aperture. The exact SKU is unconfirmed.',
   }),
   preset('IMOU Cruiser SC 3MP', 'outdoor', 'pan-tilt', [2304, 1296, 20], [3.6, 1.6, 78, 41], cmos('1/3'), hybrid(30), {
     pan: [-177, 178], tilt: [0, 90],
@@ -95,6 +91,4 @@ export const cameras: readonly CameraPreset[] = [
   preset('HiLook THC-B127-P', 'outdoor', 'bullet', hd, [2.8, 1.6, 109, 57], '2 MP CMOS', ['White light', 20], lowLight),
   preset('Dahua DH-HAC-B1A21-U', 'outdoor', 'bullet', hd, [2.8, 2, 100, 54], '2 MP CMOS', ['Smart IR', 30], analog),
   preset('Dahua DH-HAC-T1A21-U', 'indoor', 'turret', hd, [2.8, 2, 100, 54], '2 MP CMOS', ['Smart IR', 25], analog),
-  preset('AHD CAM A018 L', 'outdoor', 'bullet', hd, [3.6, 2, 77], 'Unverified', ir(12), unverified),
-  preset('AHD CAM A016 L', 'indoor', 'turret', hd, [3.6, 2, 77], 'Unverified', ir(12), unverified),
 ]

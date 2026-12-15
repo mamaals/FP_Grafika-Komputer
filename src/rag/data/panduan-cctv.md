@@ -66,7 +66,7 @@ Lingkungan dan pengaturan yang tersedia di Simulasi kamera:
 - Target, orientasi, dan metrik hasil: pengatur jarak target, troli bergerak, geser pan/tilt kamera, tampilan garis bidang pandang (FOV), serta pembacaan metrik otomatis meliputi jarak target (m), lebar area pantau (m), kerapatan piksel (px/m), dan jangkauan lampu malam atau IR (m).
 
 ## Status Verifikasi Produk dan Harga Katalog
-Harga yang tercantum di katalog merupakan harga referensi. Sebanyak 32 produk telah terverifikasi dan memiliki preview model 3D yang dapat diputar. Produk AHD CAM A018 L dan AHD CAM A016 L belum terverifikasi merek dan datasheet resminya, sedangkan EZVIZ H6C 5 MP dan Imou Bullet 3 MP masih berstatus kandidat SKU sehingga spesifikasinya menunggu konfirmasi unit.
+Harga yang tercantum di katalog merupakan harga referensi. Seluruh 31 produk yang tampil di katalog memiliki preview model 3D yang dapat diputar. Khusus EZVIZ H6C 5 MP masih berstatus kandidat SKU sehingga spesifikasinya menunggu konfirmasi unit.
 
 ## Kontak Penjual dan Pemesanan
 

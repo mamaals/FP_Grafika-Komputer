@@ -6,7 +6,7 @@ import { cameras } from '../src/simulation/cameras.ts';
 
 test('each showroom camera has a distinct matching simulator preset and photo', () => {
   const ids = PRODUCTS.map(({ id }) => id);
-  assert.equal(ids.length, 34);
+  assert.equal(ids.length, 31);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids.toSorted(), cameras.map(({ id }) => id).toSorted());
   for (const id of ids) {
