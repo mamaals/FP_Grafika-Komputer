@@ -10,7 +10,7 @@ export const byId = (id) => document.getElementById(id);
 const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
 const camerasById = new Map(cameras.map((camera) => [camera.id, camera]));
 const productsById = new Map(PRODUCTS.map((product) => [product.id, product]));
-const CHAT_API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const CHAT_API_BASE = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')).replace(/\/$/, '');
 const TUTORIAL_STORAGE_KEY = 'provision_tutorial_hidden';
 
 function element(tag, content, className) {
