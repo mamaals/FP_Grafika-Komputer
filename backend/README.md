@@ -53,19 +53,19 @@ CORS_ORIGINS=http://localhost:5173
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 ```
 
 **Windows (PowerShell):**
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 ```
 
 **Windows (CMD / Conda):**
 ```cmd
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 ```
 
 ---
