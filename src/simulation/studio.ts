@@ -12,6 +12,58 @@ const board = new T.Color(0x20313d)
 const warmSun = new T.Color(0xffa668)
 const whiteSun = new T.Color(0xfff5de)
 const coolLamp = new T.Color(0xd9edff)
+const nightZenith = new T.Color(0x050a14)
+const dayZenith = new T.Color(0x4f86c2)
+const eveningZenith = new T.Color(0x3b4d7a)
+const white = new T.Color(0xffffff)
+const nightCloud = new T.Color(0x1b2431)
+
+const skyShader = {
+  uniforms: {
+    zenith: { value: new T.Color() }, horizon: { value: new T.Color() }, ground: { value: new T.Color() },
+    cloudColor: { value: new T.Color() }, sunColor: { value: new T.Color() },
+    sunDirection: { value: new T.Vector3(0, 1, 0) }, night: { value: 0 }, sunGlow: { value: 0 },
+  },
+  vertexShader: `
+    varying vec3 direction;
+    void main() {
+      direction = position;
+      vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      gl_Position = clip.xyww;
+    }`,
+  fragmentShader: `
+    varying vec3 direction;
+    uniform vec3 zenith, horizon, ground, cloudColor, sunColor, sunDirection;
+    uniform float night, sunGlow;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+    float fbm(vec2 p) {
+      float value = 0.0, amplitude = 0.5;
+      for (int i = 0; i < 5; i++) { value += amplitude * noise(p); p *= 2.03; amplitude *= 0.5; }
+      return value;
+    }
+    void main() {
+      vec3 d = normalize(direction);
+      float h = d.y;
+      vec3 color = h > 0.0 ? mix(horizon, zenith, pow(clamp(h, 0.0, 1.0), 0.6)) : mix(horizon, ground, clamp(-h * 5.0, 0.0, 1.0));
+      if (h > 0.0) {
+        vec2 plane = d.xz / (h + 0.12);
+        float cover = smoothstep(0.5, 0.82, fbm(plane * 0.55 + 4.1)) * clamp(h * 6.0, 0.0, 1.0);
+        float sun = max(dot(d, normalize(sunDirection)), 0.0);
+        color += sunColor * (pow(sun, 900.0) * 6.0 + pow(sun, 10.0) * 0.22) * sunGlow * (1.0 - cover);
+        color = mix(color, cloudColor, cover * 0.88);
+        vec2 cell = floor(plane * 60.0);
+        float star = step(0.9965, hash(cell)) * night * (1.0 - cover) * clamp(h * 3.0, 0.0, 1.0);
+        color += vec3(star * 0.8);
+      }
+      gl_FragColor = vec4(color, 1.0);
+      #include <colorspace_fragment>
+    }`,
+}
 
 const feedShader = {
   uniforms: {
@@ -64,6 +116,10 @@ export class Studio {
   private readonly frustumPoints = new Float32Array(16 * 3)
   private readonly frustumGeometry = new LineSegmentsGeometry().setPositions(this.frustumPoints)
   private readonly frustum = new LineSegments2(this.frustumGeometry, new LineMaterial({ color: 0xf5c878, linewidth: 3, transparent: true, opacity: 0.86, depthTest: false, depthWrite: false }))
+  private readonly sky = new T.Mesh(new T.SphereGeometry(40, 32, 16), new T.ShaderMaterial({
+    ...skyShader, uniforms: T.UniformsUtils.clone(skyShader.uniforms), side: T.BackSide, depthWrite: false,
+  }))
+  private readonly haze = new T.Fog(0xa5c1c1, 30, 110)
   private readonly grid = new T.GridHelper(100, 100, 0x526774, 0x3b4b55)
   private readonly mainBackground = new T.Color()
   private readonly feedBackground = new T.Color()
@@ -127,8 +183,12 @@ export class Studio {
     this.frustum.renderOrder = 1
     this.frustum.layers.set(1)
     this.outputQuad.frustumCulled = false
+    // The sky only exists in the CCTV feed (layer 3), never on the top-down map.
+    this.sky.layers.set(3)
+    this.sky.frustumCulled = false
+    this.sky.renderOrder = -1
     this.output.add(this.outputQuad)
-    this.world.add(this.ambient, this.sun, this.sun.target, this.windowFill, this.ir, this.ir.target, this.grid, this.frustum)
+    this.world.add(this.ambient, this.sun, this.sun.target, this.windowFill, this.ir, this.ir.target, this.grid, this.frustum, this.sky)
     this.observer = new ResizeObserver(() => { this.mapNeedsResize = true })
     this.observer.observe(view)
     this.setSettings(settings)
@@ -238,6 +298,7 @@ export class Studio {
     const lampPower = artificial * (outdoor ? 1 - light.sun * 0.98 : 1)
     this.feedBackground.copy(darkSky).lerp(eveningSky, sky * (1 - light.sun)).lerp(daySky, natural)
     this.mainBackground.copy(board).lerp(this.feedBackground, outdoor ? 0.53 : 0.12)
+    this.updateSky(light, natural, sky, outdoor)
     this.ambient.intensity = outdoor ? 0.10 + sky * 1.15 : 0.05 + sky * 0.19
     this.sun.color.copy(whiteSun).lerp(warmSun, light.warm * 0.84)
     this.sun.intensity = natural * (outdoor ? 2.45 : 1.85)
@@ -257,6 +318,22 @@ export class Studio {
     }
   }
 
+  private updateSky(light: ReturnType<typeof daylightAt>, natural: number, twilight: number, outdoor: boolean) {
+    const u = this.sky.material.uniforms
+    const evening = twilight * (1 - light.sun)
+    u.horizon.value.copy(this.feedBackground).lerp(white, natural * 0.18)
+    u.zenith.value.copy(nightZenith).lerp(eveningZenith, evening).lerp(dayZenith, natural)
+    u.ground.value.copy(u.horizon.value).multiplyScalar(0.55)
+    u.cloudColor.value.copy(nightCloud).lerp(eveningSky, evening * 0.8).lerp(white, natural * 0.92)
+    u.sunColor.value.copy(this.sun.color)
+    u.sunDirection.value.copy(this.sun.position).normalize()
+    u.sunGlow.value = clamp(natural + evening * 0.6)
+    u.night.value = clamp(1 - twilight * 1.6)
+    this.haze.color.copy(u.horizon.value)
+    this.haze.near = outdoor ? 26 : 16
+    this.haze.far = outdoor ? 120 : 90
+  }
+
   private move(t: number) {
     const { mover } = this.site!
     const outdoor = this.scenario === 'outdoor'
@@ -266,6 +343,8 @@ export class Studio {
   private capture(look: ReturnType<typeof imaging>) {
     const r = this.feedRenderer
     this.world.background = this.feedBackground
+    this.world.fog = this.haze
+    this.sky.position.copy(this.cctv.position)
     this.ir.intensity = look.infrared || look.whiteLight ? this.settings.irIntensity * 1.75 : 0
     this.ir.color.setHex(look.whiteLight ? 0xffefce : 0xf4faff)
     r.shadowMap.needsUpdate = this.feedShadowsDirty
@@ -293,6 +372,7 @@ export class Studio {
     u.seed.value = this.seed++ % 491
     r.setRenderTarget(null)
     r.render(this.output, this.outputCamera)
+    this.world.fog = null
     this.ir.intensity = 0
   }
 
@@ -347,6 +427,8 @@ export class Studio {
     this.frustumGeometry.dispose()
     this.frustum.material.dispose()
     this.grid.dispose()
+    this.sky.geometry.dispose()
+    this.sky.material.dispose()
     this.currentFrame.dispose()
     this.previousFrame.dispose()
     this.outputQuad.geometry.dispose()

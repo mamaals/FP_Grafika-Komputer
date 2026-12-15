@@ -1,3 +1,4 @@
+import { guideMarkup } from './guide.ts'
 import { clockText, frameRates, scenarios, spotLabels, twoDigits, type CameraPreset } from './model.ts'
 
 export const option = (value: number | string, label = String(value)) => `<option value="${value}">${label}</option>`
@@ -99,13 +100,14 @@ export const layout = (preset: CameraPreset | undefined, sizes: readonly { width
     </div>
     <header class="view-header">
       <div class="view-camera">
-        <button type="button" class="icon-button" data-back-to-product aria-label="Kembali ke detail kamera"><span class="back-icon" aria-hidden="true"></span></button>
-        <div class="environment-toggle" role="group" aria-label="Lingkungan simulasi">
+        <button type="button" id="back-to-product" class="icon-button" data-back-to-product aria-label="Kembali ke detail kamera"><span class="back-icon" aria-hidden="true"></span></button>
+        <div id="environment-toggle" class="environment-toggle" role="group" aria-label="Lingkungan simulasi">
           ${Object.entries(scenarios).map(([id, site]) => `<button type="button" id="environment-${id}" aria-pressed="false">${site.label}</button>`).join('')}
         </div>
         <h1 id="current-profile"></h1>
       </div>
       <div class="view-actions">
+        <button id="open-guide" class="icon-button" type="button" aria-label="Buka panduan simulasi" title="Panduan simulasi" aria-controls="sim-guide" aria-haspopup="dialog" aria-expanded="false"><span class="guide-icon" aria-hidden="true">?</span></button>
         <button id="expand" class="icon-button" type="button"><span aria-hidden="true" class="fullscreen-icon"></span></button>
         <button id="open-settings" class="icon-button" type="button" aria-label="Buka pengaturan kamera" aria-controls="settings" aria-haspopup="dialog" aria-expanded="false"><span class="menu-icon" aria-hidden="true"></span></button>
       </div>
@@ -120,7 +122,7 @@ export const layout = (preset: CameraPreset | undefined, sizes: readonly { width
       </div>
       <div class="map-legend"><span class="map-dot" aria-hidden="true"></span><span id="camera-marker">Kamera</span><abbr id="fov-legend" title="Bidang pandang">FOV</abbr></div>
     </figure>
-    <div class="feed-info" aria-label="Informasi tayangan">
+    <div id="feed-info" class="feed-info" aria-label="Informasi tayangan">
       <div class="feed-time"><time id="feed-time"></time><span id="feed-mode"></span></div>
       <div class="feed-specs"><span id="feed-res"></span><span id="feed-fps"></span><span id="feed-fov"></span></div>
     </div>
@@ -143,4 +145,5 @@ export const layout = (preset: CameraPreset | undefined, sizes: readonly { width
       </div>
       <footer class="settings-footer">${button('reset', 'Atur ulang pengaturan')}</footer>
     </dialog>
-  </section>`
+  </section>
+  ${guideMarkup()}`

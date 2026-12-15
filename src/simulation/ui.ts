@@ -6,6 +6,7 @@ import {
 import { cameras } from './cameras.ts'
 import { layout } from './layout.ts'
 import { Studio } from './studio.ts'
+import { mountGuide } from './guide.ts'
 
 const formats = new Intl.NumberFormat('en', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
 const integer = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
@@ -216,7 +217,7 @@ export function mountCctvDemo(root: HTMLElement, profileOverride: ProfileOverrid
   })
   document.addEventListener('fullscreenchange', syncExpand, options)
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !drawer.open && feedPanel.classList.contains('expanded')) toggleExpanded()
+    if (event.key === 'Escape' && !drawer.open && !guide.isOpen() && feedPanel.classList.contains('expanded')) toggleExpanded()
   }, options)
   syncExpand()
 
@@ -320,6 +321,8 @@ export function mountCctvDemo(root: HTMLElement, profileOverride: ProfileOverrid
   }
 
   update()
+  const guide = mountGuide(root, events.signal)
+  guide.openIfFirstVisit()
   return () => {
     events.abort()
     mapAnimation?.cancel()

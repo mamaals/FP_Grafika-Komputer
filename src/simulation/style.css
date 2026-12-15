@@ -229,7 +229,42 @@
   .metric dd small { color: var(--muted); font: 10px var(--mono); }
   .detail-result { color: var(--accent); font-size: 12px; line-height: 1.4; }
 
+  /* Simulation guide: reuses the showroom tour's spotlight styles (src/style.css). */
+  .guide-icon {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 2px solid;
+    border-radius: 50%;
+    font: 700 11px/1 var(--font-display, system-ui);
+  }
+  #open-guide[aria-expanded="true"] { border-color: var(--accent); }
+  .sim-guide { color-scheme: light; font-family: var(--font-ui, system-ui); }
+  .sim-guide .spotlight-ring { transition-property: left, top, width, height, border-radius; }
+  .sim-guide .spotlight-card[data-placement="center"]::before { display: none; }
+  .sim-guide .primary {
+    display: inline-flex;
+    gap: 0;
+    padding: 0 16px;
+    border: 1px solid var(--hud-cta, #b54224);
+    border-radius: 5px;
+    background: var(--hud-cta, #b54224);
+    color: #fff;
+    font-family: var(--font-display, system-ui);
+    font-size: .86rem;
+    font-weight: 600;
+  }
+  .sim-guide .primary:hover { background: #9c371c; }
+  .sim-guide :is(button, input):focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+  .sim-guide .tutorial-copy p { color: var(--text-muted); }
+  .sim-guide .tutorial-dots { gap: 5px; }
+  .sim-guide .tutorial-dots button { width: 16px; }
+  .sim-guide .tutorial-dots button[aria-selected="true"] { width: 30px; }
+  .sim-guide .tutorial-counter { white-space: nowrap; }
+
   @media (max-width: 520px) {
+    .sim-guide .spotlight-footer .tutorial-actions { flex-wrap: wrap; }
     .feed-info { max-width: calc(50vw - var(--inset) - 4px); padding: 8px 9px; }
     .feed-time, .feed-specs { flex-wrap: wrap; gap: 3px 6px; }
     .feed-time time { font-size: 15px; }
