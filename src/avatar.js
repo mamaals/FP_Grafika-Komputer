@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { cylinder, mesh, standard } from './world/geometry.js';
 
@@ -58,7 +59,7 @@ function addBackpack(root) {
   }
 }
 
-export function createAvatar() {
+function createFallbackAvatar() {
   const root = new T.Group();
   const shirt = standard('#92918d', { roughness: 0.94 });
   const trim = standard('#777974', { roughness: 0.94 });
@@ -112,4 +113,85 @@ export function createAvatar() {
     limbs.push({ side, arm, leg });
   }
   return { root, limbs };
+}
+
+export function createAvatar() {
+  const root = new T.Group();
+  const fallback = createFallbackAvatar();
+  root.add(fallback.root);
+  let requested = false;
+  let changed = false;
+  let animation;
+
+  function load() {
+    if (requested) return;
+    requested = true;
+    const url = `${import.meta.env.BASE_URL}models/player-casual.glb`;
+    new GLTFLoader().load(url, ({ scene, animations }) => {
+      const idleClip = T.AnimationClip.findByName(animations, 'idle');
+      const walkClip = T.AnimationClip.findByName(animations, 'walk');
+      const runClip = T.AnimationClip.findByName(animations, 'run');
+      if (!idleClip || !walkClip || !runClip) return;
+
+      const model = new T.Group();
+      scene.rotation.y = Math.PI;
+      model.add(scene);
+      const mixer = new T.AnimationMixer(scene);
+      const idle = mixer.clipAction(idleClip).play();
+      const walk = mixer.clipAction(walkClip).setEffectiveWeight(0).play();
+      const run = mixer.clipAction(runClip).setEffectiveWeight(0).play();
+      mixer.update(0);
+
+      const bounds = new T.Box3().setFromObject(model, true);
+      if (bounds.isEmpty() || bounds.max.y <= bounds.min.y) return;
+      const scale = 1.72 / (bounds.max.y - bounds.min.y);
+      model.scale.setScalar(scale);
+      model.position.y = -bounds.min.y * scale;
+      scene.traverse((part) => {
+        if (!part.isMesh) return;
+        part.castShadow = true;
+        // The throttled shadow map can otherwise project an older pose onto the current one.
+        part.receiveShadow = false;
+        part.frustumCulled = false;
+
+        const materials = Array.isArray(part.material) ? part.material : [part.material];
+        for (const material of materials) {
+          if (!material.isMeshStandardMaterial) continue;
+          material.flatShading = false;
+          material.normalMap = null;
+          material.metalness = 0;
+          material.roughnessMap = null;
+          material.roughness = 0.92;
+        }
+      });
+      fallback.root.visible = false;
+      root.add(model);
+      animation = { mixer, idle, walk, run };
+      changed = true;
+    }, undefined, (error) => console.warn('Player model could not be loaded', error));
+  }
+
+  function update(dt, walkTime, walkBlend, speed) {
+    if (animation) {
+      const { mixer, idle, walk, run } = animation;
+      const runWeight = T.MathUtils.smoothstep(speed, 3.4, 5.65) * walkBlend;
+      idle.setEffectiveWeight(1 - walkBlend);
+      walk.setEffectiveWeight(walkBlend - runWeight);
+      run.setEffectiveWeight(runWeight);
+      walk.setEffectiveTimeScale(T.MathUtils.clamp(speed / 3.25, 0.5, 1.3));
+      mixer.update(dt);
+    } else {
+      const swing = Math.sin(walkTime) * walkBlend;
+      for (const { side, arm, leg } of fallback.limbs) {
+        leg.rotation.x = side * swing * 0.65;
+        arm.rotation.x = -side * swing * 0.49;
+      }
+    }
+
+    const modelChanged = changed;
+    changed = false;
+    return modelChanged;
+  }
+
+  return { root, load, update };
 }

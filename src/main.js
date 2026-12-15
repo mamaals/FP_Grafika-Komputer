@@ -34,7 +34,7 @@ function start() {
       finish();
     }
   }
-  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, updateStorefrontReflection } = createWorld({
+  const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, vegetation, updateStorefrontReflection } = createWorld({
     onAssetReady: () => {
       warmupShaders();
     },
@@ -90,13 +90,14 @@ function start() {
     if (directHit) activateTarget(directHit);
   }, cameraSurfaces);
   const surveillanceView = {
-    renderer, scene, sky, viewer: camera, avatar: player.avatar.root,
+    renderer, scene, sky, vegetation, viewer: camera, avatar: player.avatar.root,
     markers: [...displays.map(({ icon }) => icon), cashier.icon],
   };
 
   function beginVisit() {
     if (began) return;
     began = true;
+    player.avatar.load();
     byId('welcome').hidden = true;
     byId('return').hidden = false;
   }
@@ -244,6 +245,12 @@ function start() {
   scene.updateMatrixWorld(true);
   renderer.compile(scene, camera);
   renderer.render(scene, camera);
+  const preloadAvatar = () => player.avatar.load();
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(preloadAvatar, { timeout: 1500 });
+  } else {
+    window.setTimeout(preloadAvatar, 500);
+  }
   const params = new URLSearchParams(window.location.search);
   if (params.get('view') === 'catalog') {
     const linkedProduct = PRODUCTS.find(({ id }) => id === params.get('product'));
@@ -254,6 +261,7 @@ function start() {
   }
   let previousTime = performance.now();
   let frame = 0;
+  let nextAvatarShadow = 0;
   let renderOnResume = true;
   renderer.setAnimationLoop((time) => {
     const dt = Math.max(0, Math.min((time - previousTime) / 1000, 0.05));
@@ -299,15 +307,20 @@ function start() {
       renderOnResume = false;
     }
     const cameraMoved = !camera.position.equals(lastPosition) || !camera.quaternion.equals(lastOrientation);
-    const avatarMoved = player.mode === 'third' && (cameraMoved || player.walkBlend > 0);
-    const feedUpdated = player.glide ? false : surveillance.update(surveillanceView, time);
+    const avatarMoved = player.mode === 'third' && (cameraMoved || player.walkBlend > 0 || player.avatarChanged);
+    const feedUpdated = surveillance.update(
+      surveillanceView, time, dt, player.walkBlend > 0.05, insideNow && !player.glide,
+    );
     if (needsRender || cameraMoved || avatarMoved || feedUpdated) {
-      renderer.shadowMap.needsUpdate ||= avatarMoved;
+      if (avatarMoved && time >= nextAvatarShadow) {
+        renderer.shadowMap.needsUpdate = true;
+        nextAvatarShadow = time + 80;
+      }
       sky.position.copy(camera.position);
       renderer.render(scene, camera);
       lastPosition.copy(camera.position);
       lastOrientation.copy(camera.quaternion);
-      needsRender = updateStorefrontReflection ? updateStorefrontReflection(renderer) : false;
+      needsRender = !insideNow && !player.glide && updateStorefrontReflection(renderer);
     }
   });
 }

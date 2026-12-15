@@ -102,6 +102,7 @@ export class Player {
   setMode(mode) {
     this.mode = mode;
     this.avatar.root.visible = mode === 'third';
+    if (mode === 'third' && typeof document !== 'undefined') this.avatar.load();
   }
 
   place(position, yaw, pitch = 0) {
@@ -216,11 +217,7 @@ export class Player {
     this.camera.quaternion.setFromEuler(this.viewRotation);
     this.avatar.root.position.copy(this.position).y += 0.068;
     this.avatar.root.rotation.y = this.yaw;
-    const swing = Math.sin(this.walkTime) * this.walkBlend;
-    for (const { side, arm, leg } of this.avatar.limbs) {
-      leg.rotation.x = side * swing * 0.65;
-      arm.rotation.x = -side * swing * 0.49;
-    }
+    this.avatarChanged = this.avatar.update(dt, this.walkTime, this.walkBlend, this.velocity.length());
     if (thirdPerson) {
       this.cameraOffset.set(0.72, 0.51, 3.03).applyEuler(this.viewRotation);
       const offsetScale = this.thirdPersonOffsetScale();

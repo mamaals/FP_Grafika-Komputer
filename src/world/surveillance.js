@@ -5,9 +5,12 @@ import { createCameraModel } from './cameras.js';
 import { box, pane, canvasTexture, sign } from './geometry.js';
 
 const ceiling = STORE.wallHeight - 0.15;
-const tileWidth = 256;
-const tileHeight = 144;
-const captureInterval = 250;
+const tileWidth = 192;
+const tileHeight = 108;
+const movingInterval = 240;
+const idleInterval = 550;
+const slowFrameInterval = 400;
+const monitorActivationDelay = 350;
 const maxActiveDistance = 12.5;
 const maxActiveZ = STORE.front + 1.2;
 const indoorModel = PRODUCTS.find(({ id }) => id === 'hilook-thc-t120-pc');
@@ -70,6 +73,9 @@ function channelLabels() {
 
 export function buildSurveillance(root, mat, x, y, z) {
   const cameras = channels.map((channel) => installCamera(root, channel));
+  const cameraFrusta = cameras.map((camera) => new T.Frustum().setFromProjectionMatrix(
+    new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+  ));
   const atlas = new T.WebGLRenderTarget(tileWidth * 2, tileHeight * 2, {
     type: T.UnsignedByteType,
     colorSpace: T.LinearSRGBColorSpace,
@@ -92,19 +98,29 @@ export function buildSurveillance(root, mat, x, y, z) {
   const screenPosition = new T.Vector3(x, y, z);
   const previousSkyPosition = new T.Vector3();
   let nextCapture = -Infinity;
+  let monitorVisibleSince = null;
+  const avatarCenter = new T.Vector3();
+  const lastCapture = cameras.map(() => -Infinity);
   let currentChannel = 0;
+  let prioritizePlayer = false;
 
-  function update({ renderer, scene, sky, viewer, avatar, markers }, time) {
+  function update({ renderer, scene, sky, viewer, avatar, markers, vegetation }, time, dt, moving, active) {
     if (
-      time < nextCapture ||
+      !active ||
       viewer.position.z <= z ||
       viewer.position.z > maxActiveZ ||
       viewer.position.distanceToSquared(screenPosition) > maxActiveDistance ** 2
     ) {
+      monitorVisibleSince = null;
       return false;
     }
     viewProjection.multiplyMatrices(viewer.projectionMatrix, viewer.matrixWorldInverse);
-    if (!frustum.setFromProjectionMatrix(viewProjection).intersectsObject(video)) return false;
+    if (!frustum.setFromProjectionMatrix(viewProjection).intersectsObject(video)) {
+      monitorVisibleSince = null;
+      return false;
+    }
+    monitorVisibleSince ??= time;
+    if (time < nextCapture || time - monitorVisibleSince < monitorActivationDelay) return false;
 
     const previousTarget = renderer.getRenderTarget();
     const previousFace = renderer.getActiveCubeFace();
@@ -112,10 +128,21 @@ export function buildSurveillance(root, mat, x, y, z) {
     const shadowsNeedUpdate = renderer.shadowMap.needsUpdate;
     const shadowsAutoUpdate = renderer.shadowMap.autoUpdate;
     const avatarWasVisible = avatar.visible;
+    const vegetationWasVisible = vegetation.visible;
     const visibleMarkers = markers.filter(({ visible }) => visible);
-    const camera = cameras[currentChannel];
-    const tileX = (currentChannel % 2) * tileWidth;
-    const tileY = (1 - Math.floor(currentChannel / 2)) * tileHeight;
+    let channel = currentChannel;
+    let preferred = -1;
+    if (moving && prioritizePlayer) {
+      avatarCenter.copy(avatar.position).y += 0.9;
+      for (let i = 0; i < cameraFrusta.length; i++) {
+        if (cameraFrusta[i].containsPoint(avatarCenter) &&
+            (preferred === -1 || lastCapture[i] < lastCapture[preferred])) preferred = i;
+      }
+      if (preferred !== -1) channel = preferred;
+    }
+    const camera = cameras[channel];
+    const tileX = (channel % 2) * tileWidth;
+    const tileY = (1 - Math.floor(channel / 2)) * tileHeight;
     atlas.viewport.set(tileX, tileY, tileWidth, tileHeight);
     atlas.scissor.copy(atlas.viewport);
     previousSkyPosition.copy(sky.position);
@@ -124,6 +151,8 @@ export function buildSurveillance(root, mat, x, y, z) {
       // Hide the video surface from its own feeds and reuse the main view's shadow map.
       screen.visible = false;
       avatar.visible = true;
+      // Indoor feeds retain the storefront and buildings without drawing distant foliage.
+      if (!channels[channel].wallMounted) vegetation.visible = false;
       for (const marker of visibleMarkers) marker.visible = false;
       renderer.shadowMap.autoUpdate = false;
       renderer.shadowMap.needsUpdate = false;
@@ -137,11 +166,15 @@ export function buildSurveillance(root, mat, x, y, z) {
       renderer.shadowMap.needsUpdate = shadowsNeedUpdate;
       for (const marker of visibleMarkers) marker.visible = true;
       avatar.visible = avatarWasVisible;
+      vegetation.visible = vegetationWasVisible;
       screen.visible = true;
     }
 
-    currentChannel = (currentChannel + 1) % cameras.length;
-    nextCapture = time + captureInterval;
+    lastCapture[channel] = time;
+    if (preferred === -1) currentChannel = (currentChannel + 1) % cameras.length;
+    prioritizePlayer = !prioritizePlayer;
+    const interval = moving ? movingInterval : idleInterval;
+    nextCapture = time + (dt > 0.026 ? Math.max(interval, slowFrameInterval) : interval);
     return true;
   }
 

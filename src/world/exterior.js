@@ -297,17 +297,20 @@ export function buildExterior(root, mat, obstacles, onAssetReady) {
   // This tree is across the road beyond the walkable area.
   shadeTrees.push([-4.8, 25.4, 8.6, 388, 'shade']);
 
+  const vegetation = new T.Group();
+  vegetation.name = 'Exterior vegetation';
+  root.add(vegetation);
   const baseUrl = import.meta.env?.BASE_URL || '/';
   const treeGroups = [[shadeTrees, 'tree.glb', 'shade'], [pineTrees, 'tree2.glb', 'pine']];
   let pendingTrees = treeGroups.length;
   for (const [placements, file, species] of treeGroups) {
-    loadInstancedTrees(root, placements, `${baseUrl}textures/${file}`, species, () => {
+    loadInstancedTrees(vegetation, placements, `${baseUrl}textures/${file}`, species, () => {
       pendingTrees--;
       onAssetReady?.(pendingTrees === 0);
     });
   }
-  grassPatch(root, -11.9, 6.26, 9.3, 2.5, 68);
-  grassPatch(root, 12.8, 6.38, 10.9, 2.5, 82);
+  grassPatch(vegetation, -11.9, 6.26, 9.3, 2.5, 68);
+  grassPatch(vegetation, 12.8, 6.38, 10.9, 2.5, 82);
 
   const pole = standard('#545553', { roughness: 0.88 });
   const cable = standard('#343e40', { roughness: 0.92 });
@@ -326,4 +329,5 @@ export function buildExterior(root, mat, obstacles, onAssetReady) {
     wire(root, cable, [-8.32, 8.72 - shift, 8.32], [22.3, 9.32 - shift, 8.15], 0.76);
   }
   beam(root, cable, [-8.32, 7.83, 8.32], [-5.73, 4.15, 3.06], 0.021);
+  return vegetation;
 }

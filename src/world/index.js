@@ -82,10 +82,10 @@ export function createWorld({ onAssetReady } = {}) {
     return true;
   }
 
-  buildExterior(exterior, materials, obstacles, handleExteriorReady);
+  const vegetation = buildExterior(exterior, materials, obstacles, handleExteriorReady);
   const cameraSurfaces = buildStore(store, materials, obstacles, onAssetReady);
   const { displays, surveillance } = buildInterior(furniture, products, materials, obstacles);
   for (const root of [exterior, store, furniture, products]) batchStatic(root);
   const cashier = createCashierNPC(scene, obstacles, onAssetReady);
-  return { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, updateStorefrontReflection };
+  return { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, vegetation, updateStorefrontReflection };
 }
