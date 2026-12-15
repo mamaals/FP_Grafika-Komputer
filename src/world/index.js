@@ -60,7 +60,7 @@ function lightWorld(scene) {
   }
 }
 
-export function createWorld({ onAssetReady } = {}) {
+export function createWorld({ onAssetReady, storefrontTexture } = {}) {
   const scene = new T.Scene();
   const exterior = new T.Group();
   const store = new T.Group();
@@ -88,7 +88,7 @@ export function createWorld({ onAssetReady } = {}) {
   }
 
   const vegetation = buildExterior(exterior, materials, obstacles, handleExteriorReady);
-  const cameraSurfaces = buildStore(store, materials, obstacles, onAssetReady);
+  const cameraSurfaces = buildStore(store, materials, obstacles, storefrontTexture);
   const { displays, surveillance } = buildInterior(furniture, products, materials, obstacles);
   for (const root of [exterior, store, furniture, products]) batchStatic(root);
   const cashier = createCashierNPC(scene, obstacles, onAssetReady);

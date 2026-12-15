@@ -4,9 +4,11 @@ import { Player } from './player.js';
 import { PRODUCTS } from './products.js';
 import { byId, createUI } from './ui.js';
 import { createWorld } from './world/index.js';
+import { loadStorefrontTexture } from './world/signage.js';
 import './style.css';
 
-function start() {
+async function start() {
+  const storefrontTexture = await loadStorefrontTexture();
   const canvas = byId('world');
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
@@ -35,6 +37,7 @@ function start() {
     }
   }
   const { scene, sky, obstacles, cameraSurfaces, displays, cashier, surveillance, vegetation, playerContactShadow, updateStorefrontReflection } = createWorld({
+    storefrontTexture,
     onAssetReady: () => {
       warmupShaders();
     },
@@ -320,10 +323,8 @@ function start() {
   });
 }
 
-try {
-  start();
-} catch (error) {
+start().catch((error) => {
   console.error(error);
   byId('error').textContent = 'Showroom 3D gagal dimuat. Pastikan akselerasi grafis dan WebGL aktif di browser.';
   byId('error').hidden = false;
-}
+});

@@ -43,9 +43,30 @@ function photoSign(parent, position, width, height, texture, corners) {
   mesh(parent, geometry, material, ...position, false);
 }
 
-export function addStorefrontSigns(parent, { width, gate }, onAssetReady) {
+export async function loadStorefrontTexture() {
   const url = `${import.meta.env.BASE_URL}brand/storefront-photo.webp`;
-  const texture = new T.TextureLoader().load(url, () => onAssetReady?.());
+  try {
+    return await new T.TextureLoader().loadAsync(url);
+  } catch (error) {
+    console.warn('Storefront photo unavailable, using text signs', error);
+    return canvasTexture(1600, 1200, (ctx) => {
+      ctx.fillStyle = '#19334c';
+      ctx.fillRect(0, 0, 1600, 1200);
+      ctx.fillStyle = '#f5f5ee';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 94px Arial';
+      ctx.fillText('PRO-VISION CCTV', 800, 613);
+      ctx.font = 'bold 48px Arial';
+      ctx.fillText('WA 082137369597', 800, 703);
+      ctx.font = 'bold 65px Arial';
+      ctx.fillText('HiLook  /  HIKVISION', 1130, 400);
+    });
+  }
+}
+
+export function addStorefrontSigns(parent, { width, gate }, texture) {
+  texture ??= new T.TextureLoader().load(`${import.meta.env.BASE_URL}brand/storefront-photo.webp`);
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = 8;
   // Match the 0.62 m left trim of the fascia backing board so the left pillar remains cleanly exposed for CCTV DEPAN.
