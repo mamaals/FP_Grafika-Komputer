@@ -84,7 +84,7 @@ python -c "from app.config import settings; from pinecone import Pinecone, Serve
 
 ## 4. Ingest the Knowledge Base into Pinecone
 
-Run once to embed and upsert all documents from `../src/rag/data/` (67 chunks) into Pinecone. Re-run whenever CSV or Markdown files in `src/rag/data/` are updated:
+Run once to embed and upsert all documents from `../src/rag/data/` (64 chunks) into Pinecone. Re-run whenever CSV or Markdown files in `src/rag/data/` are updated:
 
 ```bash
 python -m app.ingest
@@ -114,7 +114,7 @@ curl http://127.0.0.1:8000/health
 ```
 Expected response:
 ```json
-{"status": "ok", "documents": 67, "products": 34}
+{"status": "ok", "documents": 64, "products": 31}
 ```
 
 ### Send a chat message
