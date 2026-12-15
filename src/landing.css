@@ -49,6 +49,20 @@ p, h1, h2, h3, figure { margin: 0; }
 }
 .skip-link:focus { transform: none; }
 
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: 3px;
+  background: var(--amber);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
 .site-header {
   background: var(--night);
   color: var(--on-night);
@@ -89,6 +103,7 @@ p, h1, h2, h3, figure { margin: 0; }
 .site-nav { display: flex; flex-wrap: wrap; column-gap: clamp(16px, 3vw, 44px); }
 
 .site-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -99,6 +114,23 @@ p, h1, h2, h3, figure { margin: 0; }
   transition: color .18s ease;
 }
 
+.site-nav a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  height: 1.5px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+.site-nav a:hover::after, .site-nav a[aria-current]::after {
+  transform: scaleX(1);
+}
+
 .site-nav a:hover, .site-nav a[aria-current] {
   color: var(--on-night);
 }
@@ -106,7 +138,9 @@ p, h1, h2, h3, figure { margin: 0; }
 .hero {
   position: relative;
   overflow: clip;
-  background: radial-gradient(ellipse at 76% 43%, #40556c 0%, #24384f 36%, var(--night) 76%);
+  --spot-x: 74%;
+  --spot-y: 44%;
+  background: radial-gradient(ellipse at var(--spot-x) var(--spot-y), #48617c 0%, #24384f 38%, var(--night) 76%);
   color: var(--on-night);
 }
 
@@ -325,6 +359,12 @@ h2 {
   min-width: 0;
   background: #fff;
   border: 1px solid var(--rule);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.product-carousel li:hover {
+  border-color: #a9a79e;
+  box-shadow: 0 12px 26px #101b2a14;
 }
 
 .product-carousel a {
@@ -346,6 +386,24 @@ h2 {
 
 .product-carousel a:hover img { transform: scale(1.035); }
 .product-carousel a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+
+.carousel-progress {
+  position: relative;
+  height: 3px;
+  margin-top: 12px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.carousel-progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transform: scaleX(0.2);
+  will-change: transform;
+}
 
 .product-carousel h3 { font-size: 1.12rem; font-weight: 650; line-height: 1.25; }
 .camera-info { margin-block: 14px 6px; color: var(--muted); font-size: .87rem; }
@@ -396,6 +454,7 @@ address { margin: 8px 0 0; font-style: normal; }
 }
 
 .site-footer a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; text-underline-offset: 4px; }
+.site-footer a span, .contact .text-link span { display: inline-block; }
 
 @media (max-width: 990px) {
   .hero-layout { min-height: 570px; }
@@ -422,8 +481,69 @@ address { margin: 8px 0 0; font-style: normal; }
   .contact-details { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 }
 
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.word-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+html.motion-ready .hero-copy,
+html.motion-ready .hero-media img {
+  animation: none;
+}
+
+html.motion-ready .hero-media,
+html.motion-ready .hero-media img,
+html.motion-ready .showroom-view img,
+html.motion-ready .product-carousel li {
+  will-change: transform;
+}
+
+html.motion-ready .showroom-view img,
+html.motion-ready .product-carousel img {
+  transition: none;
+}
+
+html.motion-ready .showroom-view:hover img,
+html.motion-ready .product-carousel a:hover img {
+  transform: none;
+}
+
+html.motion-ready .button {
+  transition: background .18s ease;
+}
+
+html.motion-ready .button:hover,
+html.motion-ready .button:active {
+  transform: none;
+}
+
+html.motion-ready .site-header .wordmark,
+html.motion-ready .site-nav a,
+html.motion-ready .hero-description,
+html.motion-ready .hero .button,
+html.motion-ready .hero-media img,
+html.motion-ready .hero-media figcaption,
+html.motion-ready .shop-profile p,
+html.motion-ready .showroom-view,
+html.motion-ready .showroom-label,
+html.motion-ready .catalog-heading .text-link,
+html.motion-ready .carousel-controls,
+html.motion-ready .product-carousel li,
+html.motion-ready .contact-details > div {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .scroll-progress, .carousel-progress { display: none; }
   .product-carousel { scroll-behavior: auto; }
   .button:hover, .showroom-view:hover img, .product-carousel a:hover img { transform: none; }
 }
