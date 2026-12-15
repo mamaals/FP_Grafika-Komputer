@@ -22,7 +22,7 @@ export function paintCamera(ctx, x, y, size, color) {
 }
 
 // Pixel corners of each sign in storefront-photo.webp, clockwise from top left.
-const BANNER_CORNERS = [[9, 523], [1579, 546], [1599, 756], [1, 736]];
+const BANNER_CORNERS = [[38, 526], [1580, 546], [1599, 756], [3, 736]];
 const PARTNERS_CORNERS = [[690, 298], [1561, 306], [1585, 510], [685, 490]];
 
 function photoSign(parent, position, width, height, texture, corners) {
