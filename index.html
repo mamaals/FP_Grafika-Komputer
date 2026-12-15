@@ -42,6 +42,10 @@
         </div>
         <figure class="hero-media">
           <img src="/brand/ezviz-h8c-studio.webp" width="1200" height="1200" alt="Render 3D kamera EZVIZ H8c 2K+ dengan bodi putih dan panel lensa hitam" fetchpriority="high">
+          <svg class="hero-reticle" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+            <path d="M18 54V18H54M186 18H222V54M222 186V222H186M54 222H18V186" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
+            <path d="M120 108V132M108 120H132" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" opacity="0.72"></path>
+          </svg>
           <figcaption><span>EZVIZ H8c 2K+</span><span>Outdoor · 4 MP</span></figcaption>
         </figure>
       </div>
@@ -70,17 +74,10 @@
             <h2 id="catalog-title">Pilihan kamera CCTV</h2>
             <a class="text-link" href="/showroom/?view=catalog">Lihat semua kamera</a>
           </div>
-          <div class="carousel-controls" hidden>
-            <button type="button" id="products-prev" aria-label="Kamera sebelumnya" aria-controls="featured-products">
-              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>
-            </button>
-            <button type="button" id="products-next" aria-label="Kamera berikutnya" aria-controls="featured-products">
-              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg>
-            </button>
-          </div>
         </div>
-        <ul class="product-carousel" id="featured-products" tabindex="0" aria-label="Produk pilihan"></ul>
-        <div class="carousel-progress" aria-hidden="true"><span class="carousel-progress-bar"></span></div>
+        <div class="product-marquee">
+          <ul class="product-carousel" id="featured-products" aria-label="Produk pilihan"></ul>
+        </div>
       </div>
     </section>
 
