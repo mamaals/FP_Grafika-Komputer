@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GEMINI_API_KEY: str = ""
     PINECONE_API_KEY: str = ""
-    PINECONE_INDEX_NAME: str = "pro-viz"
+    PINECONE_INDEX_NAME: str = "pro-vision-cctv"
     PINECONE_NAMESPACE: str = "showroom"
 
     EMBEDDING_MODEL: str = "models/gemini-embedding-001"
