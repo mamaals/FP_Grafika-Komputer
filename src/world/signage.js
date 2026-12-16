@@ -22,7 +22,7 @@ export function paintCamera(ctx, x, y, size, color) {
 }
 
 // Pixel corners of each sign in storefront-photo.webp, clockwise from top left.
-const BANNER_CORNERS = [[9, 523], [1579, 546], [1599, 756], [1, 736]];
+const BANNER_CORNERS = [[38, 526], [1580, 546], [1599, 756], [3, 736]];
 const PARTNERS_CORNERS = [[690, 298], [1561, 306], [1585, 510], [685, 490]];
 
 function photoSign(parent, position, width, height, texture, corners) {
@@ -71,8 +71,8 @@ export function addStorefrontSigns(parent, { width, gate }, texture) {
   texture.anisotropy = 8;
   // Match the 0.62 m left trim of the fascia backing board so the left pillar remains cleanly exposed for CCTV DEPAN.
   const bannerTrimLeft = 0.62;
-  const bannerWidth = width + 0.05 - bannerTrimLeft;
-  photoSign(parent, [bannerTrimLeft / 2, 2.99, gate + 0.331], bannerWidth, 1.08, texture, BANNER_CORNERS);
+  const bannerWidth = width + 0.05 - bannerTrimLeft * 2;
+  photoSign(parent, [0, 2.99, gate + 0.331], bannerWidth, 1.08, texture, BANNER_CORNERS);
   photoSign(parent, [2.43, 4.43, gate + 0.187], 8.1, 1.43, texture, PARTNERS_CORNERS);
 }
 
