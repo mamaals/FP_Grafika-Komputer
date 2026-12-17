@@ -2,6 +2,10 @@
 
 Showroom interaktif untuk FP Grafika Komputer, dibuat dengan Three.js dan Vite. Fasad, pagar, genteng, dan etalase mengacu pada foto toko. Pintu dan lorong dibuat lebih lebar supaya mudah dijelajahi.
 
+## Live Web
+
+[Live Web](https://provision.munglabs.com/)
+
 ## Jalankan
 
 ```bash
